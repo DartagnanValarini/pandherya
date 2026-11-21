@@ -523,6 +523,42 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .tav-guilda{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .tav-guilda img{width:64px}
 .tav-guilda p{margin:0;color:var(--muted);line-height:1.6;flex:1;min-width:220px}
+/* ---- Câmbio Realms (conversor de moedas) ---- */
+.cambio .cb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.cambio .cb-head small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.cambio .cb-head h4{margin:0}
+.cb-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6fcf8a;background:#10251a;border:1px solid #1d4a2e;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.cb-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+.cb-side>span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.cb-coins{display:flex;gap:6px;margin-bottom:8px}
+.cb-coin{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:#0a0e1a;color:var(--muted);cursor:pointer;font-size:11px;line-height:1.2;text-align:center;transition:.15s}
+.cb-coin img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.cb-coin:hover{color:var(--text);border-color:var(--gold-dim)}
+.cb-coin[aria-pressed=true]{color:var(--gold-lt);border-color:var(--gold);background:var(--gold-bg)}
+.cb-val{display:block;width:100%;height:52px;padding:0 14px;background:#0a0e1a;border:1px solid var(--line);border-radius:8px;outline:none;font-family:var(--display);font-size:24px;color:var(--text)}
+.cb-val:focus{border-color:var(--gold-dim)}
+output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-swap{width:42px;height:42px;margin-bottom:5px;border-radius:50%;border:1px solid var(--gold-dim);background:var(--gold-bg);color:var(--gold);cursor:pointer;display:grid;place-items:center;transform:rotate(90deg);transition:transform .25s}
+.cb-swap:hover{transform:rotate(270deg)}
+.cb-swap svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cb-line{margin:14px 0 0;color:var(--muted);font-size:13px}
+.cb-line b{color:var(--text);font-weight:500}
+.cb-rates{margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--gold-bg);border:1px solid #3a2e18;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.cb-rates small{width:100%;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.cb-rates b{font-weight:600;color:var(--text)}
+.cb-fold{margin-bottom:18px}
+.cb-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;color:var(--muted);font-size:12px}
+.cb-fold>summary::-webkit-details-marker{display:none}
+.cb-fold>summary img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+.cb-fold>summary b{font-family:var(--display);font-weight:500;color:var(--gold);font-size:15px;margin-left:4px}
+.cb-fold>summary span{margin-left:auto}
+.cb-fold>summary span::after{content:" ▾"}
+.cb-fold[open]>summary span::after{content:" ▴"}
+.cb-fold[open]>summary{border-radius:10px 10px 0 0;border-bottom-color:transparent}
+.cb-fold>.cambio{border-radius:0 0 10px 10px;border-top:0}
+.cb-fold .cb-head{display:none}
+@media (max-width:480px){.cb-fold>summary span{font-size:0}.cb-fold>summary span::after{font-size:12px}}
+@media (max-width:640px){.cb-grid{grid-template-columns:1fr}.cb-swap{justify-self:center;margin:0;transform:none}.cb-swap:hover{transform:rotate(180deg)}}
 @media (max-width:900px){.g-tiers{grid-template-columns:repeat(5,minmax(0,1fr))}.g-conta{margin-left:0;text-align:left}}
 @media (max-width:520px){.g-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.g-crest{width:56px}}
 @media (prefers-reduced-motion:reduce){.g-card{transform:none;transition:none}}
@@ -1063,6 +1099,51 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
   <div class="banner" style="margin-top:26px;max-width:960px;margin-inline:auto"><img style="max-height:none" src="assets/doacao.jpg" alt="Tabela dos Pacotes de Doação"></div>`);
 }
 
+/* ---- Câmbio Realms: conversor das moedas de Pandherya (cotação oficial, base = Moeda de Ouro) ---- */
+const MOEDAS=[
+ {k:'runa',n:'Runa de Prata',pl:'Runas de Prata',curto:'Runa',ouro:500,img:'assets/cambio/runa.webp'},
+ {k:'pandherys',n:'Pandherys',pl:'Pandherys',curto:'Pandherys',ouro:100,img:'assets/cambio/pandherys.webp'},
+ {k:'ouro',n:'Moeda de Ouro',pl:'Moedas de Ouro',curto:'Ouro',ouro:1,img:'assets/cambio/ouro.webp'}];
+function cambioHTML(id){
+ const coins=lado=>`<div class="cb-coins" role="group">${MOEDAS.map(m=>`<button type="button" class="cb-coin" data-${lado}="${m.k}" aria-pressed="false"><img src="${m.img}" alt="">${m.n}</button>`).join('')}</div>`;
+ return `<div class="box cambio" id="${id}"><div class="cb-head"><div><small>Mercado de Pandherya</small><h4>Câmbio Realms</h4></div><span class="cb-tag">Cotação oficial</span></div>
+  <div class="cb-grid">
+   <div class="cb-side"><span>Você tem</span>${coins('de')}<input class="cb-val cb-q" type="text" inputmode="decimal" value="1" aria-label="Quantidade"></div>
+   <button type="button" class="cb-swap" aria-label="Inverter moedas"><svg viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg></button>
+   <div class="cb-side"><span>Equivale a</span>${coins('para')}<output class="cb-val cb-r" aria-live="polite"></output></div>
+  </div>
+  <p class="cb-line"></p>
+  <div class="cb-rates"><small>Taxas oficiais de câmbio</small><b>1 Runa = 5 Pandherys</b><b>1 Pandherys = 100 Ouro</b></div></div>`;}
+function initCambio(root){
+ const q=root.querySelector('.cb-q'),r=root.querySelector('.cb-r'),line=root.querySelector('.cb-line');
+ let de='runa',para='pandherys';
+ const M=k=>MOEDAS.find(m=>m.k===k);
+ const nome=(m,v)=>Math.abs(v)===1?m.n:m.pl;
+ const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+ /* aceita "1.500", "1500", "2,5" e "2.5" */
+ const ler=t=>{t=String(t).trim().replace(/\s/g,'');if(!t)return NaN;
+   if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+   return /^\d*\.?\d+$/.test(t)?+t:NaN;};
+ function calc(){
+   root.querySelectorAll('[data-de]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.de===de));
+   root.querySelectorAll('[data-para]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.para===para));
+   const v=ler(q.value),a=M(de),b=M(para);
+   if(isNaN(v)){r.textContent='—';line.textContent='Digite uma quantidade, ex.: 3 ou 2,5';return;}
+   const res=v*a.ouro/b.ouro;r.textContent=fmt(res);
+   let txt=`<b>${fmt(v)} ${nome(a,v)}</b> = <b>${fmt(res)} ${nome(b,res)}</b>`;
+   /* em moedas: quebra o valor em Runas + Pandherys + Ouro (do maior ao menor) */
+   let ouro=Math.round(v*a.ouro*100)/100;
+   if(ouro>=100){const partes=[];for(const m of MOEDAS){const n=m.ouro>1?Math.floor(ouro/m.ouro):ouro;if(n>0){partes.push(`${fmt(n)} ${nome(m,n)}`);ouro=Math.round((ouro-n*m.ouro)*100)/100;}}
+     if(partes.length>1)txt+=`<br>Em moedas: ${partes.join(' + ')}`;}
+   line.innerHTML=txt;}
+ root.addEventListener('click',e=>{const d=e.target.closest('[data-de]'),p=e.target.closest('[data-para]');
+   if(d){if(d.dataset.de===para)para=de;de=d.dataset.de;calc();}
+   else if(p){if(p.dataset.para===de)de=para;para=p.dataset.para;calc();}
+   else if(e.target.closest('.cb-swap')){[de,para]=[para,de];calc();}});
+ q.addEventListener('input',calc);
+ calc();
+}
+
 /* ---- taverna ---- */
 {
  const F=byId('personagens','forseti');
@@ -1076,12 +1157,14 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
     <form class="compose" id="tform"><input id="t-name" placeholder="Seu nome" maxlength="24" required><textarea id="t-msg" rows="2" placeholder="Deixe um recado para os vikings..." maxlength="200" required></textarea><button class="gold-btn" type="submit">PREGAR NO MURAL</button></form>
     <p id="t-status" style="color:var(--faint);font-size:11px;margin:8px 0 0">Os recados ficam visíveis para todos os visitantes.</p></div>
   </div>
+  <div style="margin-top:20px">${cambioHTML('cambio')}</div>
   <div class="box" style="margin-top:20px"><h4>Guilda dos Aventureiros</h4><div class="tav-guilda"><img src="assets/guilda/guilda.webp" alt=""><p>Os contratos da guilda ficam pregados na parede da taverna. Aceite um, entregue o que foi pedido e suba no Quadro de Honra.</p><a class="gold-btn" href="#guilda">VER O MURAL DE CONTRATOS</a></div></div>
   <div class="box" style="margin-top:20px"><h4>Entre em Pandherya</h4>
    <p style="margin:0;color:var(--muted);line-height:1.6;max-width:62ch">Entre no nosso Discord e venha fazer parte da 8ª Temporada.</p>
    <div class="copyline"><code id="ip">${CONFIG.discordUrl}</code><button class="tbtn" id="copyip">Copiar link</button></div>
    <p style="margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a class="gold-btn" href="${CONFIG.discordUrl}" target="_blank" rel="noopener">ENTRAR NO DISCORD</a><a class="gold-btn" href="#doar">VER PACOTES DE DOAÇÃO</a></p></div>`);
  s.addEventListener('click',e=>{const a=e.target.closest('[data-open-p]');if(a){e.preventDefault();openDetail('personagens',a.dataset.openP);}});
+ initCambio(s.querySelector('#cambio'));
  const mural=s.querySelector('#mural');
  const st=s.querySelector('#t-status');
  const quando=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
@@ -1147,10 +1230,11 @@ const GUILDA=(()=>{
   <div class="g-top"><img class="g-crest" src="assets/guilda/guilda.webp" alt="Emblema da Guilda dos Aventureiros do Lox Bêbado">
    <div class="tabs g-tabs"><button data-gt="mural" class="on">MURAL DE CONTRATOS</button><button data-gt="ranking">QUADRO DE HONRA</button></div>
    <div class="g-conta" id="g-conta"></div></div>
-  <div id="g-mural"><div id="g-desk"></div><div class="g-bar" id="g-filtros"></div><div class="g-board" id="g-board"><p class="g-load">Carregando contratos...</p></div></div>
+  <div id="g-mural"><details class="cb-fold"><summary><img src="assets/cambio/runa.webp" alt=""><img src="assets/cambio/pandherys.webp" alt=""><img src="assets/cambio/ouro.webp" alt=""><b>Câmbio Realms</b><span>Converter moedas</span></summary>${cambioHTML('cambio-guilda')}</details><div id="g-desk"></div><div class="g-bar" id="g-filtros"></div><div class="g-board" id="g-board"><p class="g-load">Carregando contratos...</p></div></div>
   <div id="g-ranking" hidden><div class="g-founder" id="g-founder"></div><div class="g-tiers" id="g-tiers"></div>
    <div class="g-bar"><label class="search" style="max-width:320px">${svg('search')}<input id="g-q" placeholder="Buscar aventureiro" aria-label="Buscar aventureiro"></label><span class="g-sp"></span><span class="g-count" id="g-rc"></span></div>
    <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>#</th><th>Aventureiro</th><th class="num">Missões honradas</th><th class="num">Pontos</th><th class="num">Falhas</th><th>Próxima classe</th></tr></thead><tbody id="g-rank"></tbody></table></div></div>`);
+ initCambio(s.querySelector('#cambio-guilda'));
  const $=q=>s.querySelector(q);
 
  /* ---------- ajudantes ---------- */
