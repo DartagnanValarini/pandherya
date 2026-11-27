@@ -247,6 +247,39 @@ footer .flk:hover{color:#FFFFFF;opacity:.85}
 footer .flk:not([href]){cursor:default}
 :focus-visible{outline:1px solid var(--gold)}
 
+/* ---- Conteúdo (vídeos, mecânicas, curiosidades) ---- */
+.ct{display:grid;gap:30px}
+.ct-feat{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.ct-player{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.ct-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ct-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.ct-chan{display:grid;gap:14px}
+.ct-who{display:flex;align-items:center;gap:12px}
+.ct-who span{width:46px;height:46px;flex:none;border-radius:50%;background:#05070d;border:1px solid var(--gold-dim);display:grid;place-items:center}
+.ct-who img{height:28px;width:auto}
+.ct-who b{display:block}.ct-who small{color:var(--muted);font-size:12px}
+.ct-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ct-ghost{display:inline-block;padding:11px 18px;border:1px solid var(--line);color:var(--muted);border-radius:6px;letter-spacing:.2em;font-size:11px;text-decoration:none}
+.ct-ghost:hover{color:var(--gold);border-color:var(--gold-dim)}
+.ct-sec h3{margin:0;font-family:var(--display);font-weight:500;font-size:22px;color:var(--gold)}
+.ct-sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:14px}
+.ct-sh span{font-size:12px;color:var(--muted)}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.ct-card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.ct-card:hover,.ct-card:focus-visible{transform:translateY(-3px);border-color:var(--gold-dim);outline:none}
+.ct-art{position:relative;height:150px;background:#05070d;display:grid;place-items:center;overflow:hidden}
+.ct-art img{max-height:120px;width:auto}
+.ct-art img.cover{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;filter:brightness(.7)}
+.ct-body{padding:14px 16px 16px;display:grid;gap:6px}
+.ct-body h4{margin:0;font-family:var(--display);font-size:16px;font-weight:600;color:var(--gold)}
+.ct-body p{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.ct-body em{font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--gold)}
+.ct-guide .mtext p{max-width:62ch}
+.ct-guide .mtext ul{margin:0 0 12px;padding-left:18px;line-height:1.7}
+.ct-guide{grid-template-columns:1fr!important;width:min(720px,100%)!important}
+.ct-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.ct-cta h4{margin:0 0 4px!important}.ct-cta p{margin:0;color:var(--muted);font-size:13px}
+@media (max-width:900px){.ct-feat{grid-template-columns:1fr}}
 @media (max-width:900px){.packs{grid-template-columns:repeat(2,minmax(0,1fr))}.tav{grid-template-columns:1fr}}
 @media (max-width:760px){
   .app{grid-template-columns:44px 1fr}
@@ -625,6 +658,8 @@ const CONFIG={
   ip:'IP.DO.SERVIDOR:2456',          // endereço real do servidor (não aparece mais no site)
   discordUrl:'https://discord.gg/pYbCE9rff', // convite do Discord (Taverna)
   liveUrl:'https://www.twitch.tv',    // canal da live
+  youtubeUrl:'https://www.youtube.com/@PandheryaRPValheim', // canal do YouTube (área Conteúdo)
+  youtubeUploads:'UURfGoOmMIiCXS3k0rf3hgNA', // playlist de envios do canal: o player abre sempre no vídeo mais novo
   doacaoUrl:'https://discord.gg/wwgMwdNJ4V', // ticket do Discord para as doações
   flkUrl:'https://www.flkstudios.com.br',                          // site da FLK! STUDIOS (crédito no rodapé)                     // link de pagamento / Discord para os pacotes
   // banco de dados do mural e do placar (Supabase). A chave publicável pode ficar no site.
@@ -706,6 +741,7 @@ const I={
  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
  mug:'<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 5h10v3H5z"/><path d="M8 12v6M11 12v6"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
  live:'<circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zM12 8c1.5-3 5-4 5-1.5S14 8 12 8z"/>',
  crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
@@ -927,7 +963,7 @@ const pic=(it,cls='')=>it.img?`<img src="${it.img}" alt="" loading="lazy" class=
 const NAV=[
  ['inicio','home','Início'],['mapa','map','Mapa'],['locais','pin','Locais'],['personagens','users','Personagens'],['ordens','shield','Ordens & Casas'],
  ['bestiario','skull','Bestiário'],['itens','sword','Itens'],['lore','book','Lore'],['biblioteca','scroll','Biblioteca'],['explorador','compass','Quem Disse?'],['enviar','quill','Inclua sua História'],
- '-',['taverna','mug','Taverna','wiki'],['guilda','crown','Guilda dos Aventureiros'],['doar','gift','Doar'],['live','live','Live','live'],['narrador','music','Narrador']
+ '-',['taverna','mug','Taverna','wiki'],['guilda','crown','Guilda dos Aventureiros'],['doar','gift','Doar'],['live','live','Live','live'],['conteudo','play','Conteúdo'],['narrador','music','Narrador']
 ];
 const nav=document.getElementById('nav');
 nav.innerHTML=NAV.map(n=>n==='-'?'<hr>':`<a href="#${n[0]}" data-r="${n[0]}" data-tip="${n[2]}" aria-label="${n[2]}" class="${n[3]||''}">${svg(n[1])}</a>`).join('');
@@ -998,7 +1034,7 @@ function openDetail(cat,id){
    <div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">${chip}</div><h3>${it.n||(it.t+' nº '+it.num)}</h3>${it.ep?`<h4>${it.ep}</h4>`:''}<div class="meta">${sub}</div>${body}${it.fotos&&it.fotos.length>1?`<div class="fotos">${it.fotos.map((f,i)=>`<button data-foto="${f}" class="${i?'':'on'}" aria-label="Foto ${i+1}"><img src="${f}" alt=""></button>`).join('')}</div>`:''}${quote?`<div class="quote">“${quote}”</div>`:''}${cat==='personagens'&&audioOf(it.id)?`<div class="kicker" style="margin-top:18px">Ouça a história</div><audio controls preload="none" src="${audioOf(it.id)}" style="width:100%;margin-top:6px"></audio>`:''}${dl}${members}</div></div>`;
   modal.hidden=false;modal.querySelector('.mbox').scrollTop=0;document.getElementById('mclose').focus();
 }
-function closeModal(){modal.hidden=true;modal.innerHTML='';}
+function closeModal(){modal.hidden=true;modal.innerHTML='';if(location.hash.startsWith('#conteudo/'))history.replaceState(null,'','#conteudo');}
 modal.addEventListener('click',e=>{
   const f=e.target.closest('[data-foto]');if(f){const im=modal.querySelector('.thumb img');if(im)im.src=f.dataset.foto;modal.querySelectorAll('[data-foto]').forEach(x=>x.classList.toggle('on',x===f));return;}
   const o=e.target.closest('[data-open]');if(o){e.preventDefault();const [c,i]=o.dataset.open.split(':');openDetail(c,i);return;}
@@ -1731,6 +1767,65 @@ page('live','live','Live','Saga Pandherya ao vivo',`
  <div class="chat"><h4 style="margin:0;font-family:var(--display);color:var(--gold);font-weight:500">Chat ao Vivo</h4>
   <p style="color:var(--muted);margin:0;line-height:1.6">O chat abre junto com a transmissão.</p></div></div>`);
 
+/* ---- conteúdo: vídeos, mecânicas e curiosidades ----
+   Para incluir um guia ou curiosidade, acrescente um item na lista. Só textos oficiais dos admins. */
+const CONTEUDO={
+ mecanicas:[
+  {id:'cambio',n:'Câmbio Realms',chip:'Economia',img:'assets/cambio/runa.webp',
+   resumo:'1 Runa de Prata = 5 Pandherys · 1 Pandhery = 100 Moedas de Ouro.',
+   html:()=>`<p>Pandherya tem três moedas oficiais. A cotação é fixa:</p>
+    <ul><li><b>1 Runa de Prata</b> = 5 Pandherys (500 Moedas de Ouro)</li><li><b>1 Pandhery</b> = 100 Moedas de Ouro</li><li><b>Moeda de Ouro</b> é a moeda base</li></ul>
+    ${cambioHTML('cambio-guia')}<p style="margin-top:14px">O conversor também fica na <a href="#taverna" style="color:var(--gold)">Taverna do Lox Bêbado</a>.</p>`,
+   init:el=>initCambio(el.querySelector('#cambio-guia'))},
+  {id:'guilda',n:'Como funcionam os contratos',chip:'Guilda',img:'assets/guilda/guilda.webp',
+   resumo:'Ranks do Estanho à Relíquia do Lox, vagas por contrato e missões urgentes.',
+   html:()=>`<p>Os contratos da Guilda dos Aventureiros ficam pregados na parede do Lox Bêbado. Quem publica, aprova e administra os contratos é o <b>Forseti</b>, Mestre da Guilda.</p>
+    <ul><li>Para aceitar um contrato, entre no site com sua conta do Discord (um personagem por conta).</li>
+    <li>Cada contrato tem, por padrão, <b>3 vagas</b>. Assim que alguém aceita, ele passa para <b>Em andamento</b>.</li>
+    <li>Contratos <b>urgentes</b> ficam sempre no topo. O prazo corre desde a publicação e só fecha com o ok do Forseti.</li>
+    <li>Contratos honrados rendem pontos no Quadro de Honra, com ranks que vão do <b>Estanho</b> à <b>Relíquia do Lox</b>.</li></ul>
+    <p style="margin-top:14px"><a class="gold-btn" href="#guilda">VER OS CONTRATOS</a></p>`},
+  {id:'modpack',n:'Instalando o modpack',chip:'Primeiros passos',img:'assets/panel-fiorde.jpg',cover:true,
+   resumo:'O modpack do servidor roda pelo Gale. Guia completo em breve.',
+   html:()=>`<p>O modpack de Pandherya é instalado pelo <b>Gale</b>, o gerenciador de mods.</p><p>O passo a passo completo chega em breve. Enquanto isso, peça ajuda no Discord.</p>
+    <p style="margin-top:14px"><a class="gold-btn" href="${CONFIG.discordUrl}" target="_blank" rel="noopener">PEDIR AJUDA NO DISCORD</a></p>`}
+ ],
+ curiosidades:[] // {id,n,img,resumo,html:()=>`...`}
+};
+{
+ const card=(g,cat)=>`<a class="ct-card" href="#conteudo/${g.id}"><div class="ct-art">${g.img?`<img src="${g.img}" alt="" loading="lazy" class="${g.cover?'cover':''}">`:rune(g.n)}${g.chip?`<span class="chip">${g.chip}</span>`:''}</div>
+  <div class="ct-body"><h4>${g.n}</h4><p>${g.resumo||''}</p><em>${cat==='mecanicas'?'LER GUIA →':'LER →'}</em></div></a>`;
+ const vazio=t=>`<div class="empty"><h4>Em breve</h4><p>${t}</p></div>`;
+ const s=page('conteudo','play','Conteúdo','Vídeos, mecânicas e curiosidades de Pandherya',`
+  <div class="tabs" id="ct-tabs"><button class="on" data-f="todos">TODOS</button><button data-f="videos">VÍDEOS</button><button data-f="mecanicas">MECÂNICAS</button><button data-f="curiosidades">CURIOSIDADES</button></div>
+  <div class="ct">
+   <section class="ct-sec" data-s="videos"><div class="ct-feat">
+    <div><div class="ct-player"><iframe data-src="https://www.youtube-nocookie.com/embed/videoseries?list=${CONFIG.youtubeUploads}" title="Último vídeo do Pandherya no YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+     <p class="ct-note">Sempre o vídeo mais novo do canal. Use a lista do player para ver os anteriores.</p></div>
+    <div class="box ct-chan"><h4 style="margin:0">Pandherya no YouTube</h4>
+     <div class="ct-who"><span><img src="assets/p-mark.png" alt=""></span><div><b>Pandherya RP - Valheim</b><small>@PandheryaRPValheim</small></div></div>
+     <p style="margin:0;line-height:1.6;color:#cfcabd">O maior servidor RP de Valheim do Mundo.</p>
+     <div class="ct-btns"><a class="gold-btn" href="${CONFIG.youtubeUrl}?sub_confirmation=1" target="_blank" rel="noopener">INSCREVER-SE</a><a class="ct-ghost" href="${CONFIG.youtubeUrl}/videos" target="_blank" rel="noopener">TODOS OS VÍDEOS</a></div></div>
+   </div></section>
+   <section class="ct-sec" data-s="mecanicas"><div class="ct-sh"><h3>Mecânicas do servidor</h3><span>Como as coisas funcionam em Pandherya</span></div>
+    <div class="ct-grid">${CONTEUDO.mecanicas.length?CONTEUDO.mecanicas.map(g=>card(g,'mecanicas')).join(''):vazio('Os guias das mecânicas estão sendo escritos.')}</div></section>
+   <section class="ct-sec" data-s="curiosidades"><div class="ct-sh"><h3>Curiosidades</h3><span>Bastidores, segredos do mapa e fatos da história do servidor</span></div>
+    <div class="ct-grid">${CONTEUDO.curiosidades.length?CONTEUDO.curiosidades.map(g=>card(g,'curiosidades')).join(''):vazio('As primeiras curiosidades de Pandherya chegam em breve.')}</div></section>
+   <section class="box ct-cta"><div><h4>Gravou algo em Pandherya?</h4><p>Mande seu vídeo ou dica no Discord. Os admins escolhem o que entra aqui.</p></div><a class="gold-btn" href="${CONFIG.discordUrl}" target="_blank" rel="noopener">ENVIAR NO DISCORD</a></section>
+  </div>`);
+ s.querySelector('#ct-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  s.querySelectorAll('#ct-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  s.querySelectorAll('.ct-sec').forEach(x=>x.hidden=!(b.dataset.f==='todos'||x.dataset.s===b.dataset.f));});
+ window.CONTEUDO_ABRIR=sub=>{
+  const fr=s.querySelector('.ct-player iframe');if(fr&&!fr.src)fr.src=fr.dataset.src; // só carrega o YouTube quando a página abre
+  if(!sub)return;
+  const g=[...CONTEUDO.mecanicas,...CONTEUDO.curiosidades].find(x=>x.id===sub);if(!g)return;
+  modal.innerHTML=`<div class="mbox ct-guide" role="dialog" aria-modal="true" aria-label="${g.n}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
+   <div class="kicker">${g.chip||'Conteúdo'}</div><h3>${g.n}</h3>${g.html()}</div></div>`;
+  modal.hidden=false;if(g.init)g.init(modal);document.getElementById('mclose').focus();
+ };
+}
+
 /* ---- narrador ---- */
 /* Narrações: as que vierem do Drive (arquivo .mp3 na pasta do personagem) têm prioridade.
    As geradas por API (ElevenLabs v3, voz Eliel) só entram com aprovação do Dart. */
@@ -2282,14 +2377,16 @@ page('termos','scroll','Termos de Serviço','Pandherya',`<div class="box" style=
    ========================================================= */
 views.inicio=document.getElementById('v-inicio');
 function route(){
-  let r=(location.hash||'#inicio').slice(1);if(r==='patrono')r='doar';if(!views[r])r='inicio';
+  let r=(location.hash||'#inicio').slice(1);if(r==='patrono')r='doar';
+  let sub='';if(r.startsWith('conteudo/')){sub=r.slice(9);r='conteudo';}if(!views[r])r='inicio';
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==r);
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.r===r&&!a.classList.contains('live')&&!a.classList.contains('wiki')));
   if(r==='mapa')drawWorld();
   if(r==='guilda')GUILDA.abrir();
   if(r==='explorador')QUIZ.abrir();
   if(r==='admin'&&window.__admAbrir)window.__admAbrir();
-  views[r].scrollTop=0;closeModal();
+  views[r].scrollTop=0;modal.hidden=true;modal.innerHTML='';
+  if(r==='conteudo')window.CONTEUDO_ABRIR(sub);
 }
 {const a=document.getElementById('flk');if(CONFIG.flkUrl)a.href=CONFIG.flkUrl;}
 /* contador de acessos: conta uma vez por sessão do navegador e mostra o total no rodapé */
