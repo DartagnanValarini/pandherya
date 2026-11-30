@@ -483,6 +483,7 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .g-ft .pts{color:#6a5640;font-variant-numeric:tabular-nums}
 .g-flag{position:absolute;top:-8px;right:10px;background:var(--blood);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .g-flag.mine{background:#3d6b8c;right:auto;left:10px}
+.g-x{position:absolute;top:-10px;right:-10px;z-index:8;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#b3261e;color:#fff;font-size:18px;line-height:1;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;border:2px solid #e6d7b5;transition:transform .12s}.g-x:hover{transform:scale(1.12);background:#d4342a}.g-x.volta{background:#3d6b8c;font-size:15px}
 .g-desk{border:1px solid var(--gold-dim);background:linear-gradient(#18140c,#100d08);border-radius:10px;padding:16px 20px;margin-bottom:22px}
 .g-desk h4{margin:0;font-family:var(--display);font-weight:500;color:var(--gold);font-size:18px}
 .g-desk .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:14px}
@@ -1418,6 +1419,7 @@ const GUILDA=(()=>{
     DB.get('guilda_contratos',sel+'&status=neq.aberto&order=encerrado_em.desc&limit=40')]);
    S.av=av;S.cs=ab.concat(enc).map(norm);S.ok=true;
   }catch(e){$('#g-board').innerHTML='<p class="g-load">Não foi possível carregar os contratos agora.</p>';return;}
+  S.ocultos=new Set();if(CONTA.logado&&meuId()){try{(await CONTA.rpc('guilda_meus_ocultos')||[]).forEach(x=>S.ocultos.add(+x));}catch(e){}}
   S.links=[];S.sug=[];if(mestre()){try{S.links=await CONTA.rpc('guilda_pedidos_discord')||[];}catch(e){S.links=[];}try{S.sug=await CONTA.rpc('guilda_sugestoes_lista')||[];}catch(e){}}
   render();
  }
@@ -1454,12 +1456,12 @@ const GUILDA=(()=>{
  /* ---------- mural ---------- */
  function drawFiltros(){
   const n={aberto:0,vagas:0,andamento:0,encerrado:0,meus:0};
-  S.cs.forEach(c=>{const st=stOf(c);if(st==='aberto')n.aberto++;if(st==='andamento'||st==='conferencia'||(st==='esgotada'&&c.people.length))n.andamento++;if(st==='esgotada'&&!c.people.length)n.aberto++;if(temVaga(c))n.vagas++;if(c.status!=='aberto')n.encerrado++;if(meuId()&&c.people.includes(meuId()))n.meus++;});
+  S.cs.forEach(c=>{const st=stOf(c);if(st==='aberto')n.aberto++;if(st==='andamento'||st==='conferencia'||(st==='esgotada'&&c.people.length))n.andamento++;if(st==='esgotada'&&!c.people.length)n.aberto++;if(temVaga(c))n.vagas++;if(c.status!=='aberto')n.encerrado++;if(meuId()&&c.people.includes(meuId())&&!(S.ocultos&&S.ocultos.has(c.id)))n.meus++;});
   const ch=[['aberto','ABERTOS'],['vagas','COM VAGAS'],['andamento','EM ANDAMENTO'],['encerrado','ENCERRADOS']];if(meuId())ch.unshift(['meus','MEUS CONTRATOS']);
   if(S.filtro==='meus'&&!meuId())S.filtro='aberto';
   $('#g-filtros').innerHTML=ch.map(([k,l])=>`<button class="g-chip${S.filtro===k?' on':''}" data-f="${k}">${l}<span class="n">${n[k]}</span></button>`).join('')+
    `<span class="g-sp"></span><select class="g-sel" id="g-rankf" aria-label="Filtrar por rank"><option value="">Todos os ranks</option>${Object.keys(VAL).map(k=>`<option value="${k}"${S.rank===k?' selected':''}>Rank ${k} · ${T(k).n}</option>`).join('')}</select><select class="g-sel" id="g-bioma" aria-label="Filtrar por bioma"><option value="">Todos os biomas</option>${BIOMAS.map(b=>`<option${S.bioma===b?' selected':''}>${b}</option>`).join('')}</select>`;
-  $('#g-filtros').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filtro=b.dataset.f;drawFiltros();drawBoard();});
+  $('#g-filtros').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filtro=b.dataset.f;S.verOcultos=false;drawFiltros();drawBoard();});
   $('#g-bioma').onchange=e=>{S.bioma=e.target.value;drawBoard();};
   $('#g-rankf').onchange=e=>{S.rank=e.target.value;drawBoard();};
  }
@@ -1468,7 +1470,7 @@ const GUILDA=(()=>{
   const cf=c.items.reduce((a,x)=>a+Math.min(soma(c,x.id,'confirmada'),x.qtd),0),pd=c.items.reduce((a,x)=>a+soma(c,x.id,'pendente'),0);
   const mine=meuId()&&c.people.includes(meuId()),np=c.entregas.filter(e=>e.status==='pendente').length;
   const r=[-.8,.6,-.4,.9,-.6,.3][i%6]+'deg',esp=!!ESP[c.especial];
-  const flags=`${mestre()&&np&&c.status==='aberto'?`<span class="g-flag">${np} p/ conferir</span>`:''}${mine?'<span class="g-flag mine">Você está nesse</span>':''}`;
+  const flags=`${mestre()&&np&&c.status==='aberto'?`<span class="g-flag">${np} p/ conferir</span>`:''}${mine?'<span class="g-flag mine">Você está nesse</span>':''}${mine&&S.filtro==='meus'&&c.status!=='aberto'?(S.verOcultos?`<span class="g-x volta" role="button" tabindex="0" data-ocu="${c.id}" data-v="0" title="Voltar para Meus contratos">↺</span>`:`<span class="g-x" role="button" tabindex="0" data-ocu="${c.id}" data-v="1" title="Tirar da minha lista" aria-label="Tirar o contrato ${c.id} da minha lista">×</span>`):''}`;
   const ur=c.urgente&&c.status==='aberto';
   return espWrap(c,`<button class="g-card${c.status!=='aberto'?' done':''}${ur?' is-urg':''}" style="--r:${esp||ur?'0deg':r}" data-c="${c.id}">
    <!--flags-->${esp?`<span class="g-esp-fita">${ESP[c.especial].n.toUpperCase()}</span>`:ur?'<span class="g-urg-fita">URGENTE</span>':''}
@@ -1481,11 +1483,19 @@ const GUILDA=(()=>{
  }
  function drawBoard(){
   const list=S.cs.filter(c=>{const st=stOf(c);if(S.bioma&&c.bioma!==S.bioma)return false;if(S.rank&&c.rank!==S.rank)return false;
-   if(S.filtro==='meus')return c.people.includes(meuId());if(S.filtro==='vagas')return temVaga(c);if(S.filtro==='encerrado')return c.status!=='aberto';if(S.filtro==='andamento')return st==='andamento'||st==='conferencia'||(st==='esgotada'&&c.people.length);if(S.filtro==='aberto'&&st==='esgotada')return !c.people.length;return st===S.filtro;});
+   if(S.filtro==='meus')return c.people.includes(meuId())&&(S.verOcultos?S.ocultos.has(c.id):!(S.ocultos&&S.ocultos.has(c.id)));if(S.filtro==='vagas')return temVaga(c);if(S.filtro==='encerrado')return c.status!=='aberto';if(S.filtro==='andamento')return st==='andamento'||st==='conferencia'||(st==='esgotada'&&c.people.length);if(S.filtro==='aberto'&&st==='esgotada')return !c.people.length;return st===S.filtro;});
   const b=$('#g-board');
   list.sort(urgPrimeiro);
   b.innerHTML=list.length?list.map(cardHTML).join(''):`<div class="empty"><h4>Mural vazio</h4><p>Nenhum contrato aqui${S.bioma||S.rank?' nesse filtro':''} por enquanto.</p></div>`;
   b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>abrirContrato(+el.dataset.c));
+  b.querySelectorAll('[data-ocu]').forEach(x=>{const f=async ev=>{ev.stopPropagation();ev.preventDefault();const id=+x.dataset.ocu,on=x.dataset.v==='1';
+    try{await CONTA.rpc('guilda_ocultar',{p_contrato:id,p_ocultar:on});on?S.ocultos.add(id):S.ocultos.delete(id);if(!on&&![...S.ocultos].some(k=>{const c=S.cs.find(y=>y.id===k);return c&&c.people.includes(meuId());}))S.verOcultos=false;
+      toast(on?'Contrato tirado da sua lista. Ele continua no histórico.':'Contrato de volta em Meus contratos.');drawFiltros();drawBoard();}catch(e){toast(e.message);}};
+   x.onclick=f;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')f(ev);};});
+  const no=S.filtro==='meus'&&S.ocultos?S.cs.filter(c=>S.ocultos.has(c.id)&&c.people.includes(meuId())).length:0;
+  if(S.filtro==='meus'&&(no||S.verOcultos)){const d=document.createElement('div');d.style.cssText='grid-column:1/-1;text-align:center;margin-top:6px';
+   d.innerHTML=`<button class="tbtn" id="g-vocu">${S.verOcultos?'Voltar para Meus contratos':`Ver contratos tirados da lista (${no})`}</button>`;b.appendChild(d);
+   d.querySelector('#g-vocu').onclick=()=>{S.verOcultos=!S.verOcultos;drawBoard();};}
  }
 
  /* ---------- contrato (popup) ---------- */
@@ -1499,7 +1509,8 @@ const GUILDA=(()=>{
   const conf=!!c.concluida_em,esg=esgotou(c),vivo=aberto&&!conf&&!esg,penP=Math.floor(pts(c)*4/10);
   const aviso=`<div class="g-note g-warn" style="flex-basis:100%;margin:0"><b>Atenção aos pontos.</b> Se desistir, você perde ${pen} pontos (metade dos ${pts(c)} que o contrato vale).${c.urgente?` <b>Missão urgente:</b> o relógio começou quando o contrato foi publicado e não para quando você marca como concluído. Só para quando o Forseti der o ok no jogo. Se ele conferir e não estiver feito, cada participante perde ${penP} pontos (40%).`:c.prazo_horas?` Se o prazo de ${durTxt(c.prazo_horas)} vencer sem o contrato ser marcado como concluído, ele falha: cada participante perde ${penP} pontos (40%) e o contrato volta para o mural.`:''}</div>`;
   let acts='';
-  if(aberto&&conf)acts=`<div class="g-note" style="margin:0">Marcado como concluído por <b>${esc(nomeAv(c.concluida_por))}</b> em ${quando(c.concluida_em)}. ${c.urgente?'Como é urgente, o relógio continua correndo até o Forseti conferir no jogo e dar o ok.':'O prazo parou e agora o Forseti confere e encerra.'}</div>`;
+  if(aberto&&!esg&&dentro&&arm==='desistir')acts=`<div class="g-confirm"><b>Desistir do contrato?</b><p>Você vai perder <b>${pen} pontos</b> agora, e isso não pode ser desfeito.${conf?' O contrato já estava marcado como concluído: você sai dele e não recebe nada.':''}</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn red" id="gc-desistir">Sim, desistir e perder ${pen} pontos</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
+  else if(aberto&&conf)acts=`<div class="g-note" style="margin:0">Marcado como concluído por <b>${esc(nomeAv(c.concluida_por))}</b> em ${quando(c.concluida_em)}. ${c.urgente?'Como é urgente, o relógio continua correndo até o Forseti conferir no jogo e dar o ok.':'O prazo parou e agora o Forseti confere e encerra.'}</div>${dentro&&!esg?`<button class="g-pbtn red" id="gc-desistir">Desistir do contrato</button><div class="g-note g-warn" style="flex-basis:100%;margin:0">Se desistir agora, você perde ${pen} pontos (metade dos ${pts(c)} que o contrato vale).</div>`:''}`;
   else if(aberto&&esg)acts=`<div class="g-note g-warn" style="margin:0">O tempo dessa missão urgente acabou${c.people.length?'':' e ninguém pegou'}. Agora é com o Forseti.</div>`;
   else if(vivo&&!CONTA.logado)acts=`<button class="g-pbtn main" id="gc-login">Entrar com Discord para aceitar</button>`;
   else if(vivo&&!me)acts=`<div class="g-note" style="margin:0">${eu()&&eu().vinculo&&eu().vinculo.status==='pendente'?`Seu vínculo com ${esc(eu().vinculo.nome)} ainda está aguardando o Forseti. Depois disso você já pode aceitar contratos.`:'Para aceitar contratos, escolha antes o seu personagem. <a href="#" id="gc-vinc" style="color:#3b2a17;font-weight:600">Escolher agora</a>'}</div>`;
@@ -1507,7 +1518,7 @@ const GUILDA=(()=>{
   else if(vivo&&!dentro&&noLimite)acts=`<div class="g-note" style="margin:0">Você já está em ${ativos} contrato${ativos>1?'s':''} em andamento, o limite da classe ${T(minha.classe).n}. Marque um como concluído ou desista para pegar outro.</div>`;
   else if(vivo&&!dentro)acts=`<button class="g-pbtn main" id="gc-aceitar"${cheio?' disabled':''}>${c.people.length?'Entrar no contrato':'Aceitar e liderar a missão'}</button>${cheio?`<span style="font-size:13px">${c.vagas?'Todas as vagas preenchidas.':'Contrato fechado: só o Forseti escolhe quem entra.'}</span>`:''}${abaixo?`<div class="g-note" style="flex-basis:100%;margin:0">Classe recomendada: ${rt.n}. Você é ${T(minha.classe).n}. Pode aceitar, mas vai por sua conta.</div>`:''}${cheio?'':aviso}`;
   else if(vivo&&dentro&&arm==='desistir')acts=`<div class="g-confirm"><b>Desistir do contrato?</b><p>Você vai perder <b>${pen} pontos</b> agora, e isso não pode ser desfeito.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn red" id="gc-desistir">Sim, desistir e perder ${pen} pontos</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
-  else if(vivo&&dentro&&arm==='concluir')acts=`<div class="g-confirm" style="background:rgba(46,90,31,.07);border-color:#8fb57a"><b>Marcar como concluído?</b><p>${c.urgente?'O contrato vai para a conferência do Forseti, mas o relógio continua correndo até ele dar o ok no jogo.':'O prazo para e o contrato vai para a conferência do Forseti.'} Ele deixa de ocupar seu limite de contratos, então você já pode pegar outro (até 3 concluídos esperando conferência). Depois disso ninguém registra mais entregas nem desiste. Se ele conferir e não estiver feito, o contrato pode ser encerrado como fracassado.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn main" id="gc-concluir">Sim, está concluído</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
+  else if(vivo&&dentro&&arm==='concluir')acts=`<div class="g-confirm" style="background:rgba(46,90,31,.07);border-color:#8fb57a"><b>Marcar como concluído?</b><p>${c.urgente?'O contrato vai para a conferência do Forseti, mas o relógio continua correndo até ele dar o ok no jogo.':'O prazo para e o contrato vai para a conferência do Forseti.'} Ele deixa de ocupar seu limite de contratos, então você já pode pegar outro (até 3 concluídos esperando conferência). Depois disso ninguém registra mais entregas. Ainda dá para desistir, com a mesma perda de pontos. Se ele conferir e não estiver feito, o contrato pode ser encerrado como fracassado.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn main" id="gc-concluir">Sim, está concluído</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
   else if(vivo&&dentro)acts=`${c.items.length?'<button class="g-pbtn main" id="gc-entregar">Registrar entrega</button>':''}${espera>=3?'':'<button class="g-pbtn green" id="gc-concluir">Marcar como concluído</button>'}<button class="g-pbtn red" id="gc-desistir">Desistir do contrato</button>${espera>=3?`<div class="g-note" style="flex-basis:100%;margin:0">Você já tem 3 contratos concluídos esperando o Forseti conferir. Assim que ele conferir um, você pode concluir este.</div>`:''}${aviso}`;
   let mest='';
   if(aberto&&mestre())mest=`<div class="g-h">Mestre da Guilda · integrantes</div>
