@@ -2214,12 +2214,23 @@ function abrirGuia(tipo){if(tipo==='cla'){modal.innerHTML=`<div class="mbox guia
    rec=`<div class="box"><div class="mp-h"><h4>Recompensas a receber</h4></div>${rs.length?`<p class="pf-p">O Forseti marca cada item quando entrega no jogo.</p>${rs.map(c=>`<div class="pf-rec"><div class="pf-rec-h"><b>${esc(c.titulo)}</b><small>${c.status==='aberto'?(c.concluida_em?'Aguardando conferência':'Em andamento'):'Honrado'}</small></div>${partes(c.recompensa).map(x=>`<div class="pf-chk" style="cursor:default"><input type="checkbox" disabled${c.entregues.includes(x)?' checked':''}><span>${esc(x)}</span></div>`).join('')}</div>`).join('')}`:'<p class="mp-vazio">Nada pendente. Tudo o que você ganhou já foi entregue.</p>'}</div>`;
   }
   const hs=P.historias||[];
-  const hist=`<div class="box"><div class="mp-h"><h4>Minhas histórias</h4><a class="tbtn" href="#enviar" style="height:30px">Enviar nova</a></div>${hs.length?`<ul class="pf-hist">${hs.map(h=>{const [l,c]=STH[h.status]||[h.status,'var(--muted)'];return `<li><b style="color:var(--muted);font-weight:400">${h.tipo==='cla'?'Clã':'Personagem'}</b><span>${esc(h.nome||'(sem nome)')}</span><small style="color:${c}">${l}</small></li>`;}).join('')}</ul>`:'<p class="mp-vazio">Nenhuma história ligada à sua conta.</p>'}
-   <p class="pf-p" style="margin:12px 0 0!important;font-size:12.5px">Histórias enviadas não podem ser alteradas por aqui. Para corrigir algo, fale com os admins.</p></div>`;
+  /* personagem do compêndio com o mesmo nome do seu aventureiro (oficial ou da comunidade) */
+  const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+  const doEnvio=new Set(hs.filter(h=>h.status==='aprovado').map(h=>'u-'+h.id));
+  const comp=a?DATA.personagens.find(x=>!doEnvio.has(x.id)&&(nrm(x.n)===nrm(a.nome)||nrm(String(x.n).split(/[,(]/)[0])===nrm(a.nome))):null;
+  const itens=[];
+  if(comp)itens.push(`<li><b style="color:var(--muted);font-weight:400">Compêndio</b><span>${comp.n}</span><button class="tbtn" style="height:28px" data-ler-c="${comp.id}">Ler</button></li>`);
+  hs.forEach(h=>{const [l,c]=STH[h.status]||[h.status,'var(--muted)'];itens.push(`<li><b style="color:var(--muted);font-weight:400">${h.tipo==='cla'?'Clã':'Personagem'}</b><span>${esc(h.nome||'(sem nome)')} <small style="color:${c}">· ${l}</small></span>${h.status!=='recusado'?`<button class="tbtn" style="height:28px" data-ler-h="${h.id}">Ler</button>`:'<span></span>'}</li>`);});
+  const hist=`<div class="box"><div class="mp-h"><h4>Minhas histórias</h4><a class="tbtn" href="#enviar" style="height:30px">Enviar nova</a></div>${itens.length?`<ul class="pf-hist">${itens.join('')}</ul>`:'<p class="mp-vazio">Nenhuma história ligada à sua conta.</p>'}
+   <p class="pf-p" style="margin:12px 0 0!important;font-size:12.5px">Aqui você só lê. Para corrigir alguma coisa na sua história, fale com os admins.</p></div>`;
   box.innerHTML=`<div class="mp-grid"><div class="mp-col">${ficha}${tits}</div><div class="mp-col">${cont}${rec}${hist}</div></div>
    <p style="text-align:center;margin-top:20px"><button class="tbtn" id="mp-s">Sair da conta</button></p>`;
   const v=box.querySelector('#mp-v');if(v)v.onclick=()=>GUILDA.abrirVinculo();
   box.querySelector('#mp-s').onclick=async()=>{await CONTA.sair();P=null;desenha();};
+  box.querySelectorAll('[data-ler-c]').forEach(b=>b.onclick=()=>openDetail('personagens',b.dataset.lerC));
+  box.querySelectorAll('[data-ler-h]').forEach(b=>b.onclick=()=>{const h=hs.find(x=>x.id===b.dataset.lerH);if(!h)return;const cat=h.tipo==='cla'?'ordens':'personagens';
+   if(h.status==='aprovado'&&byId(cat,'u-'+h.id)){openDetail(cat,'u-'+h.id);return;}
+   modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="${esc(h.nome||'História')}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">${h.status==='pendente'?'Aguardando revisão dos admins':'Sua história'}</div><h3>${esc(h.nome||'(sem nome)')}</h3>${h.ep?`<h4>${esc(h.ep)}</h4>`:''}<div style="margin-top:14px">${PARAS(h.txt).map(x=>`<p>${x}</p>`).join('')||'<p style="color:var(--muted)">Sem texto.</p>'}</div><p class="pf-p" style="font-size:12.5px;margin-top:16px!important">Só leitura. Para corrigir algo, fale com os admins.</p></div></div>`;modal.hidden=false;});
   box.querySelectorAll('[data-mtp]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await CONTA.rpc('guilda_titulo_principal',{p_k:b.dataset.mtp||null});await abrir();}catch(e){b.disabled=false;alert(e.message);}});
  }
  async function abrir(){
