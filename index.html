@@ -914,12 +914,12 @@ const DATA={
  locais:[],
  itens:[
   {id:'runas',n:'Runas Prata',t:'Moeda',img:'assets/i-runas.jpg',contain:1,txt:['Moeda dos Pacotes de Doação. Vem em quantidades de 100 a 900 conforme o pacote.']},
-  {id:'territorio',n:'Aumentar Território',t:'Benefício',img:'assets/i-territorio.jpg',contain:1,txt:['Amplia o território de quem doa. Incluído em todos os pacotes.']},
-  {id:'emissario',n:'Emissário do Banco',t:'Benefício',img:'assets/i-emissario.jpg',contain:1,txt:['Emissário do Banco. A partir do pacote de R$ 35.']},
-  {id:'javali',n:'Montaria Javali',t:'Montaria',img:'assets/i-javali.jpg',contain:1,txt:['Javali de montaria. A partir do pacote de R$ 50.']},
-  {id:'roupa-f',n:'Roupa Feminina',t:'Equipamento',img:'assets/i-roupa-f.jpg',contain:1,txt:['Roupa feminina exclusiva. Exclusiva do pacote de R$ 100.']},
-  {id:'roupa-m',n:'Roupa Masculina',t:'Equipamento',img:'assets/i-roupa-m.jpg',contain:1,txt:['Roupa masculina exclusiva. Exclusiva do pacote de R$ 100.']},
-  {id:'tapete',n:'Tapete Pandheryano',t:'Mobília',img:'assets/i-tapete.jpg',contain:1,txt:['Tapete com a marca de Pandherya. Exclusivo do pacote de R$ 100.']}
+  {id:'cultivador',n:'Cultivador',t:'Ferramenta',img:'assets/i-cultivador.jpg',contain:1,txt:['Cultivador dos Pacotes de Doação. Incluído em todos os pacotes.']},
+  {id:'foice',n:'Foice',t:'Ferramenta',img:'assets/i-foice.jpg',contain:1,txt:['Foice dos Pacotes de Doação. A partir do pacote de R$ 35.']},
+  {id:'roupa',n:'Roupa',t:'Equipamento',img:'assets/i-roupa.jpg',contain:1,txt:['Roupa exclusiva dos Pacotes de Doação. A partir do pacote de R$ 35.']},
+  {id:'urso-branco',n:'Montaria Urso Branco',t:'Montaria',img:'assets/i-urso-branco.jpg',contain:1,txt:['Urso branco de montaria. A partir do pacote de R$ 50.']},
+  {id:'aura',n:'Aura Vermelha',t:'Efeito',img:'assets/i-aura.jpg',contain:1,txt:['Aura vermelha em volta do personagem. Exclusiva do pacote de R$ 100.']},
+  {id:'urso-esqueletico',n:'Montaria Urso Esquelético (Grande)',t:'Montaria',img:'assets/i-urso-esqueletico.jpg',contain:1,txt:['Urso esquelético grande de montaria. Exclusivo do pacote de R$ 100.']}
  ],
  /* Pontos do mapa da vila (x,y em % da imagem assets/mapa/vila.jpg). n = nome, txt = descrição, img = foto.
     Sem nome/descrição ainda: o popup mostra o recorte do mapa e "ainda será contada". Não inventar textos. */
@@ -943,10 +943,10 @@ const DATA={
  ]
 };
 const PACKS=[
- {p:15,r:100,i:['territorio']},
- {p:35,r:250,i:['territorio','emissario']},
- {p:50,r:400,i:['territorio','emissario','javali']},
- {p:100,r:900,i:['territorio','emissario','javali','roupa-f','roupa-m','tapete'],top:1}
+ {p:15,r:100,i:['cultivador']},
+ {p:35,r:250,i:['cultivador','foice','roupa']},
+ {p:50,r:400,i:['cultivador','foice','roupa','urso-branco']},
+ {p:100,r:900,i:['cultivador','foice','roupa','urso-branco','aura','urso-esqueletico'],top:1}
 ];
 /* =========================================================
    HISTÓRIAS DA COMUNIDADE — enviadas em #enviar, aprovadas em #admin.
@@ -1199,7 +1199,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
     <div class="runes"><img src="assets/i-runas.jpg" alt="">${p.r} runas prata</div>
     <ul>${p.i.map(k=>`<li><img src="${it(k).img}" alt="">${it(k).n}</li>`).join('')}</ul></div>`).join('')}</div>
   <div class="packs-foot"><span>Mais diversão, mais aventuras, mais Pandherya! Fortaleça sua lenda!</span><a class="gold-btn" href="${CONFIG.doacaoUrl}" target="_blank" rel="noopener">DOAR</a></div>
-  <div class="banner" style="margin-top:26px;max-width:960px;margin-inline:auto"><img style="max-height:none" src="assets/doacao.jpg" alt="Tabela dos Pacotes de Doação"></div>`);
+  <div class="banner" style="margin-top:26px;max-width:960px;margin-inline:auto"><img style="max-height:none" src="assets/doacao-t8.jpg" alt="Tabela dos Pacotes de Doação"></div>`);
 }
 
 /* ---- Câmbio Realms: conversor das moedas de Pandherya (cotação oficial, base = Moeda de Ouro) ---- */
