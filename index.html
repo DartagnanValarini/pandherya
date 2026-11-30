@@ -521,6 +521,19 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .g-nx small{color:var(--muted);font-size:12px}
 .g-neg{color:var(--blood)}
 .mbox.gbox{grid-template-columns:1fr;width:min(700px,100%)}
+.mbox.gbox.pf{width:min(760px,100%)}
+.pf-top{display:flex;gap:14px;align-items:center;margin:6px 0 14px}.pf-top img{width:56px}.pf-top h3{margin:0}.pf-top small{font-size:12.5px}
+.pf-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 18px}.pf-stats div{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;background:#0a0e1a}
+.pf-stats b{display:block;font-size:18px;color:var(--text);font-weight:600}.pf-stats span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pf-tabs{margin-bottom:18px}.pf-tabs .n{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--blood);color:#fff;font-size:10px;letter-spacing:0}
+.pf-body{min-height:200px}.pf-p{color:var(--muted);font-size:13.5px;margin:0 0 16px!important}
+.pf-menos{color:var(--blood)!important;border-color:#5a2a2a!important;background:#1a0e0e!important}
+.pf-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pf-hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px}.pf-hist small{color:var(--faint);font-size:11.5px}.pf-pos{color:#8fc27a}
+.pf-rec{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#0a0e1a}.pf-rec.ok{opacity:.55}
+.pf-rec-h{margin-bottom:8px}.pf-rec-h b{display:block;color:var(--text);font-size:14px}.pf-rec-h small{color:var(--muted);font-size:12px}
+.pf-chk{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;font-size:13.5px}.pf-chk input{width:17px;height:17px;accent-color:var(--gold)}.pf-chk input:checked+span{text-decoration:line-through;color:var(--faint)}
+.pf-conta{display:grid;gap:14px}.pf-conta>div{border:1px solid var(--line);border-radius:8px;padding:14px}.pf-conta p{color:var(--muted);font-size:13px;margin:6px 0 10px!important}
+@media (max-width:640px){.pf-stats{grid-template-columns:repeat(3,1fr)}}
 .mbox.gbox.paper{background:#e6d7b5;color:#2b1f13;border-color:#8a6a3a;box-shadow:inset 0 0 60px rgba(120,80,30,.25)}
 .gbox.paper .mtext h3{color:#2b1f13}
 .gbox.paper .kicker{color:#6a5640}
@@ -1405,7 +1418,7 @@ const GUILDA=(()=>{
   const c=S.cs.find(x=>x.id===id);if(!c)return;
   const st=stOf(c),t=T(c.rank),rt=T(c.classe_rec),me=meuId(),dentro=me&&c.people.includes(me),aberto=c.status==='aberto',cheio=c.people.length>=c.vagas;
   const minha=me&&AV(me),abaixo=minha&&TIERS.indexOf(T(minha.classe))<TIERS.indexOf(rt);
-  const acima=minha&&ORD(c.rank)>ORD(minha.classe),lim=minha?LIMITE[minha.classe]:0,ativos=me?S.cs.filter(x=>x.status==='aberto'&&x.people.includes(me)).length:0,noLimite=minha&&ativos>=lim,pen=Math.floor(pts(c)/2);
+  const acima=minha&&ORD(c.rank)>ORD(minha.classe),lim=minha?LIMITE[minha.classe]:0,ativos=me?S.cs.filter(x=>x.status==='aberto'&&!x.concluida_em&&x.people.includes(me)).length:0,espera=me?S.cs.filter(x=>x.status==='aberto'&&x.concluida_em&&x.id!==c.id&&x.people.includes(me)).length:0,noLimite=minha&&ativos>=lim,pen=Math.floor(pts(c)/2);
   const resta=c.items.map(x=>Math.max(0,x.qtd-soma(c,x.id,'confirmada')-soma(c,x.id,'pendente')));
   const faltam=c.items.some(x=>soma(c,x.id,'confirmada')<x.qtd);
   const conf=!!c.concluida_em,esg=esgotou(c),vivo=aberto&&!conf&&!esg,penP=Math.floor(pts(c)*4/10);
@@ -1416,11 +1429,11 @@ const GUILDA=(()=>{
   else if(vivo&&!CONTA.logado)acts=`<button class="g-pbtn main" id="gc-login">Entrar com Discord para aceitar</button>`;
   else if(vivo&&!me)acts=`<div class="g-note" style="margin:0">${eu()&&eu().vinculo&&eu().vinculo.status==='pendente'?`Seu vínculo com ${esc(eu().vinculo.nome)} ainda está aguardando o Forseti. Depois disso você já pode aceitar contratos.`:'Para aceitar contratos, escolha antes o seu personagem. <a href="#" id="gc-vinc" style="color:#3b2a17;font-weight:600">Escolher agora</a>'}</div>`;
   else if(vivo&&!dentro&&acima)acts=`<div class="g-note" style="margin:0">Esse contrato é rank ${t.k}. Você é ${T(minha.classe).n} (${minha.classe}) e só pode pegar contratos do seu rank para baixo.</div>`;
-  else if(vivo&&!dentro&&noLimite)acts=`<div class="g-note" style="margin:0">Você já está em ${ativos} contrato${ativos>1?'s':''}, o limite da classe ${T(minha.classe).n}. Termine ou desista de um para pegar outro.</div>`;
+  else if(vivo&&!dentro&&noLimite)acts=`<div class="g-note" style="margin:0">Você já está em ${ativos} contrato${ativos>1?'s':''} em andamento, o limite da classe ${T(minha.classe).n}. Marque um como concluído ou desista para pegar outro.</div>`;
   else if(vivo&&!dentro)acts=`<button class="g-pbtn main" id="gc-aceitar"${cheio?' disabled':''}>${c.people.length?'Entrar no contrato':'Aceitar e liderar a missão'}</button>${cheio?`<span style="font-size:13px">${c.vagas?'Todas as vagas preenchidas.':'Contrato fechado: só o Forseti escolhe quem entra.'}</span>`:''}${abaixo?`<div class="g-note" style="flex-basis:100%;margin:0">Classe recomendada: ${rt.n}. Você é ${T(minha.classe).n}. Pode aceitar, mas vai por sua conta.</div>`:''}${cheio?'':aviso}`;
   else if(vivo&&dentro&&arm==='desistir')acts=`<div class="g-confirm"><b>Desistir do contrato?</b><p>Você vai perder <b>${pen} pontos</b> agora, e isso não pode ser desfeito.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn red" id="gc-desistir">Sim, desistir e perder ${pen} pontos</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
-  else if(vivo&&dentro&&arm==='concluir')acts=`<div class="g-confirm" style="background:rgba(46,90,31,.07);border-color:#8fb57a"><b>Marcar como concluído?</b><p>${c.urgente?'O contrato vai para a conferência do Forseti, mas o relógio continua correndo até ele dar o ok no jogo.':'O prazo para e o contrato vai para a conferência do Forseti.'} Depois disso ninguém registra mais entregas nem desiste. Se ele conferir e não estiver feito, o contrato pode ser encerrado como fracassado.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn main" id="gc-concluir">Sim, está concluído</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
-  else if(vivo&&dentro)acts=`${c.items.length?'<button class="g-pbtn main" id="gc-entregar">Registrar entrega</button>':''}<button class="g-pbtn green" id="gc-concluir">Marcar como concluído</button><button class="g-pbtn red" id="gc-desistir">Desistir do contrato</button>${aviso}`;
+  else if(vivo&&dentro&&arm==='concluir')acts=`<div class="g-confirm" style="background:rgba(46,90,31,.07);border-color:#8fb57a"><b>Marcar como concluído?</b><p>${c.urgente?'O contrato vai para a conferência do Forseti, mas o relógio continua correndo até ele dar o ok no jogo.':'O prazo para e o contrato vai para a conferência do Forseti.'} Ele deixa de ocupar seu limite de contratos, então você já pode pegar outro (até 3 concluídos esperando conferência). Depois disso ninguém registra mais entregas nem desiste. Se ele conferir e não estiver feito, o contrato pode ser encerrado como fracassado.</p><div class="g-mact" style="margin-top:10px"><button class="g-pbtn main" id="gc-concluir">Sim, está concluído</button><button class="g-pbtn" id="gc-cancel">Cancelar</button></div></div>`;
+  else if(vivo&&dentro)acts=`${c.items.length?'<button class="g-pbtn main" id="gc-entregar">Registrar entrega</button>':''}${espera>=3?'':'<button class="g-pbtn green" id="gc-concluir">Marcar como concluído</button>'}<button class="g-pbtn red" id="gc-desistir">Desistir do contrato</button>${espera>=3?`<div class="g-note" style="flex-basis:100%;margin:0">Você já tem 3 contratos concluídos esperando o Forseti conferir. Assim que ele conferir um, você pode concluir este.</div>`:''}${aviso}`;
   let mest='';
   if(aberto&&mestre())mest=`<div class="g-h">Mestre da Guilda · integrantes</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${c.people.length?c.people.map((p,k)=>`<span class="g-tag" style="display:inline-flex;gap:6px;align-items:center;font-size:13px">${k===0?'<b>Líder:</b> ':''}${esc(nomeAv(p))}<button class="g-pbtn sm" data-tira="${p}" style="padding:0 6px" aria-label="Tirar ${esc(nomeAv(p))} do contrato">×</button></span>`).join(''):'<span style="font-size:13px;color:#6a5640">Ninguém no contrato.</span>'}</div>
@@ -1558,22 +1571,8 @@ const GUILDA=(()=>{
    else lab='Classe máxima';
    const me=a.id===meuId();
    return `<tr class="${me?'me':''}"><td class="g-pos">${pos}</td><td><div class="g-adv"><img src="${EMB(t.k)}" alt=""><div><b>${esc(a.nome)}</b>${me?'<span class="g-you">VOCÊ</span>':''}<small style="color:${t.c}">${t.k} · ${t.n}</small></div></div></td><td class="num">${a.missoes}</td><td class="num${total(a)<0?' g-neg':''}">${total(a).toLocaleString('pt-BR')}</td><td class="num${a.falhas?' g-neg':''}">${a.falhas||'–'}</td><td class="g-nx">${bar}<small>${lab}</small>${mestre()?` <a href="#" data-cl="${a.id}" style="color:var(--gold);font-size:12px;margin-left:6px">mudar classe</a>`:''}</td></tr>`;}).join('');
-  $('#g-rank').querySelectorAll('[data-cl]').forEach(b=>b.onclick=ev=>{ev.preventDefault();abrirClasse(+b.dataset.cl);});
+  $('#g-rank').querySelectorAll('[data-cl]').forEach(b=>b.onclick=ev=>{ev.preventDefault();abrirPerfil(+b.dataset.cl,'classe');});
  }
- function abrirClasse(id){
-  const a=AV(id);if(!a)return;
-  modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Mudar classe"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Mestre da Guilda</div><h3>Classe de ${esc(a.nome)}</h3>
-   <p style="color:var(--muted);margin:4px 0 16px;line-height:1.6">A promoção já é automática ao completar contratos (um rank por vez, respeitando as vagas). Aqui você ajusta à mão: dá para descer, mas só subir um rank de cada vez. A mudança entra nas crônicas da guilda.</p>
-   <form class="fgrid" id="gk"><label class="fld"><span>Nova classe</span><select id="gk-c">${TIERS.filter(t=>ORD(t.k)<=ORD(a.classe)+1).map(t=>`<option value="${t.k}"${t.k===a.classe?' selected':''}>${t.n} (${t.k})</option>`).join('')}</select></label>
-   <label class="fld full"><span>Justificativa</span><input type="text" id="gk-j" maxlength="300" placeholder="Ex.: Indicado pelo Conselho após a defesa do Lox"></label>
-   <div class="full"><button class="gold-btn" type="submit">SALVAR</button><p class="fmsg err" id="gk-m"></p></div></form></div></div>`;
-  modal.hidden=false;
-  modal.querySelector('#gk').onsubmit=async ev=>{ev.preventDefault();
-   try{await CONTA.rpc('guilda_promover',{p_aventureiro:id,p_classe:modal.querySelector('#gk-c').value,p_justificativa:modal.querySelector('#gk-j').value.trim()});await load();closeModal();toast('Classe atualizada.');}
-   catch(e){modal.querySelector('#gk-m').textContent=e.message;}};
- }
-
-
  /* ---------- sugestões de missões (só o Mestre) ---------- */
  function drawSug(b){
   if(!b)return;
@@ -1670,18 +1669,12 @@ const GUILDA=(()=>{
    ${lista.map(a=>{const t=T(a.classe);return `<tr><td><div class="g-adv"><img src="${EMB(t.k)}" alt=""><div><b>${esc(a.nome)}</b>${a.fora_ranking?' <span class="g-you">MESTRE</span>':''}<small style="color:${t.c}">${t.k} · ${t.n}${a.obs?` · <span style="color:var(--faint)">${esc(a.obs)}</span>`:''}</small></div></div></td>
      <td class="num">${a.missoes}</td><td class="num">${a.pontos.toLocaleString('pt-BR')}</td><td class="num">${a.falhas||'–'}</td>
      <td>${a.vinculado?`<span style="display:inline-flex;gap:8px;align-items:center">${a.avatar?`<img src="${esc(a.avatar)}" alt="" style="width:24px;height:24px;border-radius:50%">`:''}@${esc(a.usuario||'?')}</span>`:a.discord_usuario?`<span style="color:var(--muted)">@${esc(a.discord_usuario)}</span><br><small style="color:var(--faint)">vincula no 1º login</small>`:'<span style="color:var(--faint)">–</span>'}</td>
-     <td style="white-space:nowrap"><button class="tbtn" data-ave="${a.id}">Editar</button> <button class="tbtn" data-avc="${a.id}">Classe</button>${a.vinculado&&a.user_id?` <button class="tbtn g-no-btn" data-avd="${a.id}">Desvincular</button>`:''}${a.fora_ranking?'':` <button class="tbtn g-no-btn" data-ava="${a.id}">Apagar</button>`}</td></tr>`;}).join('')||'<tr><td colspan="6" style="color:var(--faint)">Ninguém encontrado.</td></tr>'}
+     <td style="white-space:nowrap;text-align:right"><button class="tbtn" data-ave="${a.id}">Editar</button></td></tr>`;}).join('')||'<tr><td colspan="6" style="color:var(--faint)">Ninguém encontrado.</td></tr>'}
    </tbody></table></div>`;
   el.querySelector('#av-novo').onclick=()=>abrirAvForm(null);
   const q=el.querySelector('#av-q');q.oninput=e=>{avQ=e.target.value;drawAvs(el);const n2=el.querySelector('#av-q');n2.focus();n2.setSelectionRange(n2.value.length,n2.value.length);};
   el.querySelectorAll('[data-avf]').forEach(b=>b.onclick=()=>{avF=b.dataset.avf;drawAvs(el);});
-  el.querySelectorAll('[data-ave]').forEach(b=>b.onclick=()=>abrirAvForm(AVF.find(a=>a.id===+b.dataset.ave)));
-  el.querySelectorAll('[data-avc]').forEach(b=>b.onclick=()=>abrirClasse(+b.dataset.avc));
-  el.querySelectorAll('[data-ava]').forEach(b=>b.onclick=async()=>{const a=AVF.find(x=>x.id===+b.dataset.ava);
-    if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar';toast(`Apagar ${a.nome} tira da Guilda com todo o histórico (missões, pontos, participações).${a.vinculado?' A conta do Discord continua, só fica sem personagem.':''} Clique em Confirmar.`);return;}
-    try{await CONTA.rpc('guilda_apagar_aventureiro',{p_id:a.id});toast(`${a.nome} foi apagado da Guilda.`);await atualizarCentral();}catch(e){toast(e.message);}});
-  el.querySelectorAll('[data-avd]').forEach(b=>b.onclick=async()=>{if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar';return;}const a=AVF.find(x=>x.id===+b.dataset.avd);
-    try{await CONTA.rpc('guilda_vincular_conta',{p_user:a.user_id,p_aventureiro:null});toast(`${a.nome} foi desvinculado do Discord.`);await atualizarCentral();}catch(e){toast(e.message);}});
+  el.querySelectorAll('[data-ave]').forEach(b=>b.onclick=()=>abrirPerfil(+b.dataset.ave));
  }
  function abrirAvForm(a){
   const ed=!!a;a=a||{};
@@ -1700,6 +1693,78 @@ const GUILDA=(()=>{
    try{if(ed)await CONTA.rpc('guilda_aventureiro_editar',{p_id:a.id,p});else await CONTA.rpc('guilda_cadastrar',{p});
      closeModal();toast(ed?'Aventureiro salvo.':`${p.nome} foi cadastrado.`);await atualizarCentral();}
    catch(e){modal.querySelector('#avf-m').textContent=e.message;if(b)b.disabled=false;}};
+ }
+ /* ---------- Perfil do aventureiro (Mestre): dados, classe, pontos, recompensas e conta num popup só ---------- */
+ const partesRec=t=>(t||'').split(/\s*(?:\+|,|;|\n)\s*/).map(x=>x.trim()).filter(Boolean);
+ const dataHora=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ async function abrirPerfil(id,aba){
+  let P;try{P=await CONTA.rpc('guilda_perfil',{p_id:id});}catch(e){toast(e.message);return;}
+  if(!P)return;
+  const st={aba:aba||'dados'};
+  const pend=()=>P.contratos.reduce((n,c)=>n+partesRec(c.recompensa).filter(x=>!c.entregues.includes(x)).length,0);
+  const andamento=S.cs.filter(c=>c.status==='aberto'&&!c.concluida_em&&c.people.includes(P.id)).length;
+  const espera=S.cs.filter(c=>c.status==='aberto'&&c.concluida_em&&c.people.includes(P.id)).length;
+  const recarregar=async a=>{try{P=await CONTA.rpc('guilda_perfil',{p_id:id});}catch(e){toast(e.message);}st.aba=a||st.aba;desenha();};
+  function corpo(){
+   const t=T(P.classe);
+   if(st.aba==='dados')return `<form class="fgrid" id="pf-dados">
+     <label class="fld"><span>Nome do personagem</span><input type="text" id="pf-n" maxlength="40" required value="${esc(P.nome)}"></label>
+     <label class="fld"><span>@ do Discord (opcional)</span><input type="text" id="pf-d" maxlength="40" placeholder="ex.: forseti_47" value="${esc(P.discord_usuario||'')}"></label>
+     <label class="fld full"><span>Observação</span><input type="text" id="pf-o" maxlength="200" value="${esc(P.obs||'')}" placeholder="ex.: clã, jogador, apelido"><small>O @ é o usuário (o que vem depois do @), não o nome de exibição. Com ele preenchido, o vínculo é automático no primeiro login.</small></label>
+     <div class="full"><button class="gold-btn" type="submit">SALVAR DADOS</button><p class="fmsg err" id="pf-m"></p></div></form>`;
+   if(st.aba==='classe')return `<p class="pf-p">Classe atual: <b style="color:${t.c}">${t.n} (${t.k})</b>. A promoção já é automática ao completar contratos (um rank por vez, respeitando as vagas). Aqui você ajusta à mão: dá para descer, mas só subir um rank de cada vez. A mudança entra nas crônicas da guilda.</p>
+     <form class="fgrid" id="pf-classe"><label class="fld"><span>Nova classe</span><select id="pf-c">${TIERS.filter(x=>ORD(x.k)<=ORD(P.classe)+1).map(x=>`<option value="${x.k}"${x.k===P.classe?' selected':''}>${x.n} (${x.k})</option>`).join('')}</select></label>
+     <label class="fld"><span>Justificativa</span><input type="text" id="pf-j" maxlength="300" placeholder="Ex.: Indicado pelo Conselho após a defesa do Lox"></label>
+     <div class="full"><button class="gold-btn" type="submit">SALVAR CLASSE</button><p class="fmsg err" id="pf-m"></p></div></form>
+     ${P.cronicas.length?`<div class="kicker" style="margin:22px 0 8px">Crônicas</div><ul class="pf-hist">${P.cronicas.map(c=>`<li><b>${esc(c.de||'–')} → ${esc(c.para)}</b><span>${c.justificativa?esc(c.justificativa):''}</span><small>${c.data?new Date(c.data+'T12:00').toLocaleDateString('pt-BR'):''}</small></li>`).join('')}</ul>`:''}`;
+   if(st.aba==='pontos')return `<p class="pf-p">Pontos atuais: <b style="color:var(--gold)">${P.pontos.toLocaleString('pt-BR')}</b>. O ajuste entra direto no Quadro de Honra e fica registrado aqui. Os pontos nunca ficam abaixo de zero.</p>
+     <form class="fgrid" id="pf-pontos"><label class="fld"><span>Quantidade</span><input type="number" id="pf-q" min="1" max="100000" step="1" required placeholder="ex.: 10"></label>
+     <label class="fld"><span>Motivo</span><input type="text" id="pf-mo" maxlength="300" placeholder="ex.: ajudou na defesa do Lox"></label>
+     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="gold-btn" type="submit" data-sinal="1">+ INCLUIR PONTOS</button><button class="gold-btn pf-menos" type="submit" data-sinal="-1">− RETIRAR PONTOS</button><p class="fmsg err" id="pf-m" style="flex-basis:100%"></p></div></form>
+     <div class="kicker" style="margin:22px 0 8px">Ajustes manuais</div>${P.ajustes.length?`<ul class="pf-hist">${P.ajustes.map(a=>`<li><b class="${a.delta<0?'g-neg':'pf-pos'}">${a.delta>0?'+':''}${a.delta}</b><span>${a.motivo?esc(a.motivo):'<i style="color:var(--faint)">sem motivo</i>'} <small style="color:var(--faint)">(${a.antes} → ${a.depois})</small></span><small>${dataHora(a.criado_em)}</small></li>`).join('')}</ul>`:'<p style="color:var(--faint);font-size:13px">Nenhum ajuste ainda.</p>'}`;
+   if(st.aba==='recompensas'){
+    const cs=P.contratos.filter(c=>partesRec(c.recompensa).length);
+    if(!cs.length)return '<p class="pf-p">Nenhuma recompensa para entregar. Quando ele pegar um contrato com recompensa, os itens aparecem aqui automaticamente.</p>';
+    const ordem=c=>partesRec(c.recompensa).every(x=>c.entregues.includes(x))?1:0;
+    return `<p class="pf-p">Os itens da recompensa de cada contrato que ele pegou. Marque conforme entregar no jogo.</p>`+cs.slice().sort((a,b)=>ordem(a)-ordem(b)).map(c=>{const its=partesRec(c.recompensa),ok=its.every(x=>c.entregues.includes(x));
+      const sit=c.status==='aberto'?(c.concluida_em?'Concluído, aguardando sua conferência':'Em andamento'):'Honrado';
+      return `<div class="pf-rec${ok?' ok':''}"><div class="pf-rec-h"><b>${esc(c.titulo)}</b><small>Contrato nº ${c.id} · ${sit}${ok?' · tudo entregue':''}</small></div>
+       ${its.map(x=>`<label class="pf-chk"><input type="checkbox" data-rc="${c.id}" data-ri="${esc(x)}"${c.entregues.includes(x)?' checked':''}><span>${esc(x)}</span></label>`).join('')}</div>`;}).join('');}
+   if(st.aba==='conta')return `<div class="pf-conta">
+     <div><b>Discord</b><p>${P.vinculado?`<span style="display:inline-flex;gap:8px;align-items:center">${P.avatar?`<img src="${esc(P.avatar)}" alt="" style="width:24px;height:24px;border-radius:50%">`:''}@${esc(P.usuario||'?')}</span>`:P.discord_usuario?`Ainda não vinculado. Vincula sozinho no 1º login de @${esc(P.discord_usuario)}.`:'Sem Discord vinculado.'}</p>
+      ${P.vinculado&&P.user_id?`<button class="tbtn g-no-btn" id="pf-desv">Desvincular do Discord</button>`:''}</div>
+     ${P.fora_ranking?'':`<div><b>Apagar aventureiro</b><p>Tira da Guilda com todo o histórico (missões, pontos, participações).${P.vinculado?' A conta do Discord continua, só fica sem personagem.':''} Não dá para desfazer.</p><button class="tbtn g-no-btn" id="pf-apagar">Apagar ${esc(P.nome)}</button></div>`}</div>`;
+   return '';
+  }
+  function desenha(){
+   const t=T(P.classe),np=pend(),lim=LIMITE[P.classe]||1;
+   const abas=[['dados','DADOS'],['classe','CLASSE'],['pontos','PONTOS'],['recompensas',`ITENS A ENTREGAR${np?` <span class="n">${np}</span>`:''}`],['conta','CONTA']];
+   modal.innerHTML=`<div class="mbox gbox pf" role="dialog" aria-modal="true" aria-label="Perfil de ${esc(P.nome)}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
+    <div class="kicker">Mestre da Guilda · Perfil do aventureiro</div>
+    <div class="pf-top"><img src="${EMB(t.k)}" alt=""><div><h3>${esc(P.nome)}</h3><small style="color:${t.c}">${t.k} · ${t.n}${P.fora_ranking?' · fora do ranking':''}${P.obs?` · <span style="color:var(--faint)">${esc(P.obs)}</span>`:''}</small></div></div>
+    <div class="pf-stats"><div><b>${P.missoes}</b><span>Missões</span></div><div><b>${P.pontos.toLocaleString('pt-BR')}</b><span>Pontos</span></div><div><b class="${P.falhas?'g-neg':''}">${P.falhas||'–'}</b><span>Falhas</span></div>
+     <div><b>${andamento}/${lim}</b><span>Em andamento</span></div><div><b class="${espera>=3?'g-neg':''}">${espera}/3</b><span>Concluídos a conferir</span></div></div>
+    <div class="tabs g-tabs pf-tabs">${abas.map(([k,l])=>`<button data-pa="${k}" class="${st.aba===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="pf-body">${corpo()}</div></div></div>`;
+   modal.hidden=false;
+   const q=s=>modal.querySelector(s),msg=m=>{const e=q('#pf-m');if(e)e.textContent=m;};
+   modal.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{st.aba=b.dataset.pa;desenha();});
+   const fd=q('#pf-dados');if(fd)fd.onsubmit=async ev=>{ev.preventDefault();const p={nome:q('#pf-n').value.trim(),discord_usuario:q('#pf-d').value.trim(),obs:q('#pf-o').value.trim()};
+    try{await CONTA.rpc('guilda_aventureiro_editar',{p_id:P.id,p});toast('Dados salvos.');await atualizarCentral();await recarregar();}catch(e){msg(e.message);}};
+   const fc=q('#pf-classe');if(fc)fc.onsubmit=async ev=>{ev.preventDefault();
+    try{await CONTA.rpc('guilda_promover',{p_aventureiro:P.id,p_classe:q('#pf-c').value,p_justificativa:q('#pf-j').value.trim()});toast('Classe atualizada.');await atualizarCentral();await recarregar();}catch(e){msg(e.message);}};
+   const fp=q('#pf-pontos');if(fp)fp.onsubmit=async ev=>{ev.preventDefault();const n=Math.abs(parseInt(q('#pf-q').value,10)||0);if(!n){msg('Informe a quantidade.');return;}
+    const sinal=ev.submitter&&ev.submitter.dataset.sinal==='-1'?-1:1;
+    try{const novo=await CONTA.rpc('guilda_ajustar_pontos',{p_id:P.id,p_delta:sinal*n,p_motivo:q('#pf-mo').value.trim()});toast(`${P.nome} agora tem ${Number(novo).toLocaleString('pt-BR')} pontos.`);await atualizarCentral();await recarregar();}catch(e){msg(e.message);}};
+   modal.querySelectorAll('[data-rc]').forEach(cb=>cb.onchange=async()=>{const cid=+cb.dataset.rc,item=cb.dataset.ri,on=cb.checked;cb.disabled=true;
+    try{await CONTA.rpc('guilda_recompensa_marcar',{p_contrato:cid,p_aventureiro:P.id,p_item:item,p_entregue:on});const c=P.contratos.find(x=>x.id===cid);
+      c.entregues=on?c.entregues.concat(item):c.entregues.filter(x=>x!==item);desenha();}catch(e){toast(e.message);cb.checked=!on;cb.disabled=false;}});
+   const bd=q('#pf-desv');if(bd)bd.onclick=async()=>{if(bd.dataset.conf!=='1'){bd.dataset.conf='1';bd.textContent='Confirmar desvínculo';return;}
+    try{await CONTA.rpc('guilda_vincular_conta',{p_user:P.user_id,p_aventureiro:null});toast(`${P.nome} foi desvinculado do Discord.`);await atualizarCentral();await recarregar();}catch(e){toast(e.message);}};
+   const ba=q('#pf-apagar');if(ba)ba.onclick=async()=>{if(ba.dataset.conf!=='1'){ba.dataset.conf='1';ba.textContent='Confirmar: apagar de vez';return;}
+    try{await CONTA.rpc('guilda_apagar_aventureiro',{p_id:P.id});closeModal();toast(`${P.nome} foi apagado da Guilda.`);await atualizarCentral();}catch(e){toast(e.message);}};
+  }
+  desenha();
  }
  async function atualizarCentral(){await load();if(CENTRAL&&CENTRAL.aba==='g-aventureiros'){await carregarAvs();drawCentral();}}
  function drawCentral(){
