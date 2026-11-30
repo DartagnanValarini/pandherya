@@ -1420,7 +1420,7 @@ const GUILDA=(()=>{
    S.av=av;S.cs=ab.concat(enc).map(norm);S.ok=true;
   }catch(e){$('#g-board').innerHTML='<p class="g-load">Não foi possível carregar os contratos agora.</p>';return;}
   S.ocultos=new Set();if(CONTA.logado&&meuId()){try{(await CONTA.rpc('guilda_meus_ocultos')||[]).forEach(x=>S.ocultos.add(+x));}catch(e){}}
-  S.links=[];S.sug=[];if(mestre()){try{S.links=await CONTA.rpc('guilda_pedidos_discord')||[];}catch(e){S.links=[];}try{S.sug=await CONTA.rpc('guilda_sugestoes_lista')||[];}catch(e){}}
+  S.links=[];S.sug=[];if(mestre()){try{S.links=await CONTA.rpc('guilda_pedidos_discord')||[];}catch(e){S.links=[];}}
   render();
  }
 
@@ -1913,7 +1913,7 @@ const GUILDA=(()=>{
   if(!S.ok)return;
   const gd=$('#g-desk');
   if(mestre()){const pend=S.cs.reduce((n,c)=>n+(c.status==='aberto'?c.entregas.filter(e=>e.status==='pendente').length:0),0),conc=S.cs.filter(c=>c.status==='aberto'&&(c.concluida_em||esgotou(c))).length;
-   gd.innerHTML=`<div class="g-desk" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h4>Você é Mestre da Guilda</h4><small style="color:var(--muted)">Contratos, entregas${pend?` (${pend} para conferir)`:''}${conc?`, ${conc} concluído${conc>1?'s':''}`:''}, sugestões${S.sug.length?` (${S.sug.length})`:''}, aventureiros e pedidos do Discord${S.links.length?` (${S.links.length})`:''} ficam na Central dos Admins.</small></div><a class="gold-btn" href="#admin">ABRIR NA CENTRAL</a></div>`;}
+   gd.innerHTML=`<div class="g-desk" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h4>Você é Mestre da Guilda</h4><small style="color:var(--muted)">Contratos, entregas${pend?` (${pend} para conferir)`:''}${conc?`, ${conc} concluído${conc>1?'s':''}`:''}, aventureiros e pedidos do Discord${S.links.length?` (${S.links.length})`:''} ficam na Central dos Admins.</small></div><a class="gold-btn" href="#admin">ABRIR NA CENTRAL</a></div>`;}
   else gd.innerHTML='';
   drawFiltros();drawBoard();drawRanking();drawCentral();
  }
@@ -2301,7 +2301,7 @@ function abrirGuia(tipo){if(tipo==='cla'){modal.innerHTML=`<div class="mbox guia
    if(!window.__nomesSync){window.__nomesSync=1;const rows=['personagens','ordens'].flatMap(c=>ORIGINAL[c].map(i=>({tipo:c,item_id:i.id,nome:String(i.n),atualizado_em:new Date().toISOString()})));
      api('/rest/v1/nomes_oficiais?on_conflict=tipo,item_id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).catch(()=>{window.__nomesSync=0;});}
    const GRUPOS=[me.admin&&['Site',[['pendente','PENDENTES'],['aprovado','APROVADAS'],['recusado','RECUSADAS'],['nosite','NO SITE'],['jornal','JORNAL']]],
-     MESTRE&&['Guilda',[['g-contratos','CONTRATOS'],['g-aventureiros','AVENTUREIROS'],['g-sugestoes','SUGESTÕES'],['g-pedidos','PEDIDOS DO DISCORD']]],
+     MESTRE&&['Guilda',[['g-contratos','CONTRATOS'],['g-aventureiros','AVENTUREIROS'],['g-pedidos','PEDIDOS DO DISCORD']]],
      me.dono&&['Pessoas',[['usuarios','USUÁRIOS']]]].filter(Boolean);
    const ok=GRUPOS.flatMap(g=>g[1].map(x=>x[0]));if(!ok.includes(aba))aba=ok[0];
    root.innerHTML=`<div class="adm-bar" style="align-items:flex-start"><div style="display:grid;gap:10px">${GRUPOS.map(([g,abas])=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="kicker" style="margin:0;min-width:64px">${g}</span><div class="seg">${abas.map(([k,l])=>`<button type="button" data-aba="${k}" class="${k===aba?'on':''}">${l}</button>`).join('')}</div></div>`).join('')}</div>
