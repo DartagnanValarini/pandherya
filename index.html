@@ -1230,8 +1230,8 @@ function initCambio(root){
 {
  const F=byId('personagens','forseti');
  const s=page('taverna','mug','Taverna do Lox Bêbado','O ponto de encontro dos aventureiros. Beba, conte histórias e deixe sua marca no mural.',`
-  <div class="box salao" id="salao"><div class="sl-head"><div><div class="kicker">Guilda dos Aventureiros</div><h4>Salão dos Aventureiros</h4><p>O ranking da guilda e a ficha de cada aventureiro. Clique num card para ver as honrarias e as missões honradas.</p></div><a class="gold-btn" href="#guilda">VER O MURAL DE CONTRATOS</a></div>
-   <div class="sl-bar"><label class="search">${svg('search')}<input id="sl-q" placeholder="Buscar aventureiro" aria-label="Buscar aventureiro"></label><div class="sl-ranks" id="sl-ranks"></div><span class="sl-ex" style="margin-left:auto" title="Os títulos ainda vão ser definidos. Estes são só para ver o visual.">TÍTULOS DE EXEMPLO</span></div>
+  <div class="box salao" id="salao"><div class="sl-head"><div><div class="kicker">Guilda dos Aventureiros</div><h4>Salão dos Aventureiros</h4><p>O ranking da guilda e a ficha de cada aventureiro. Clique num card para ver a ficha e as missões honradas.</p></div><a class="gold-btn" href="#guilda">VER O MURAL DE CONTRATOS</a></div>
+   <div class="sl-bar"><label class="search">${svg('search')}<input id="sl-q" placeholder="Buscar aventureiro" aria-label="Buscar aventureiro"></label><div class="sl-ranks" id="sl-ranks"></div></div>
    <div class="sl-podio" id="sl-podio"><p style="color:var(--muted);margin:0">Carregando os aventureiros...</p></div>
    <div class="sl-grid" id="sl-grid"></div><div id="sl-mais" style="text-align:center;margin-top:16px"></div></div>
   <div class="tav">
@@ -1260,13 +1260,7 @@ function initCambio(root){
     TÍTULOS: por enquanto são EXEMPLOS calculados pelos números, só para ver o visual.
     Depois o Forseti vai dar os títulos à mão (como cargo no Discord) e cada um escolhe o principal. */
  {
-  const TITULOS=[
-   {k:'campeao',n:'Campeão do Lox',c:'#efcf8a',bg:'#2a2110',d:'Primeiro lugar no Quadro de Honra.',r:(a,pos)=>pos===1&&a.pontos>0},
-   {k:'veterano',n:'Veterano da Guilda',c:'#ff7a45',bg:'#2a140c',d:'Dez ou mais missões honradas.',r:a=>a.missoes>=10},
-   {k:'cacador',n:'Caçador de Recompensas',c:'#b49cff',bg:'#1c1533',d:'Cem pontos ou mais na guilda.',r:a=>a.pontos>=100},
-   {k:'maofirme',n:'Mão Firme',c:'#5fd18a',bg:'#0f2418',d:'Três missões ou mais sem nenhuma falha.',r:a=>a.missoes>=3&&!a.falhas},
-   {k:'ultimo',n:'O Último a Sair',c:'#4fc3b8',bg:'#0d2224',d:'Fecha a taverna depois de todo mundo.',r:a=>a.missoes>=1&&a.missoes<3},
-   {k:'novato',n:'Recém-chegado',c:'#a3a3a3',bg:'#1a1c24',d:'Acabou de pendurar o machado na taverna.',r:a=>!a.missoes}];
+  const TITULOS=[]; /* títulos/honrarias: desligados por enquanto (ainda vão ser definidos) */
   let AVS=[],slQ='',slR='',slN=3;
   const G=()=>GUILDA.dados();
   const titulosDe=(a,pos)=>TITULOS.filter(t=>t.r(a,pos));
@@ -1294,9 +1288,7 @@ function initCambio(root){
     <div class="pf-top"><img src="${g.EMB(t.k)}" alt=""><div><h3>${esc(a.nome)}</h3><small style="color:${t.c}">${t.k} · ${t.n}</small>${ts[0]?`<div style="color:${ts[0].c};font-size:14px;margin-top:2px">${esc(ts[0].n)}</div>`:''}</div></div>
     <div class="pf-stats" style="grid-template-columns:repeat(4,1fr)"><div><b>${a.pos}º</b><span>No ranking</span></div><div><b>${a.missoes}</b><span>Missões</span></div><div><b>${a.pontos.toLocaleString('pt-BR')}</b><span>Pontos</span></div><div><b class="${a.falhas?'g-neg':''}">${a.falhas||'–'}</b><span>Falhas</span></div></div>
     ${prox}
-    <div class="sl-sec"><div class="sl-sec-h"><b>Honrarias</b><span class="sl-ex">EXEMPLO</span></div>
-     ${ts.length?`<div class="sl-hon-l">${ts.map(x=>`<div>${chip(x)}<small>${esc(x.d)}</small></div>`).join('')}</div>`:'<p class="pf-p">Nenhuma honraria ainda.</p>'}
-     <p class="pf-p" style="margin-top:10px!important;font-size:12.5px">O aventureiro pode acumular títulos, mas escolhe apenas um como título principal, exibido no mural.</p></div>
+    ${ts.length?`<div class="sl-sec"><div class="sl-sec-h"><b>Honrarias</b></div><div class="sl-hon-l">${ts.map(x=>`<div>${chip(x)}<small>${esc(x.d)}</small></div>`).join('')}</div></div>`:''}
     <div class="sl-sec"><div class="sl-sec-h"><b>Missões honradas</b></div><div id="sl-hist"><p class="pf-p">Carregando...</p></div></div></div></div>`;
    modal.hidden=false;
    try{const r=await DB.get('guilda_participantes',`select=resultado,entrou_em,guilda_contratos(id,titulo,rank,status,encerrado_em)&aventureiro_id=eq.${id}&resultado=eq.concluiu&order=entrou_em.desc&limit=12`);
