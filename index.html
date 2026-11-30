@@ -529,6 +529,7 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .pf-body{min-height:200px}.pf-p{color:var(--muted);font-size:13.5px;margin:0 0 16px!important}
 .pf-menos{color:var(--blood)!important;border-color:#5a2a2a!important;background:#1a0e0e!important}
 .pf-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pf-hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px}.pf-hist small{color:var(--faint);font-size:11.5px}.pf-pos{color:#8fc27a}
+.pf-pend{min-width:30px;height:26px;padding:0 9px;border-radius:999px;border:1px solid #5a2a2a;background:#1a0e0e;color:#e07a7a;font-weight:600;font-size:12.5px;cursor:pointer}.pf-pend:hover{border-color:var(--blood)}
 .pf-rec{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#0a0e1a}.pf-rec.ok{opacity:.55}
 .pf-rec-h{margin-bottom:8px}.pf-rec-h b{display:block;color:var(--text);font-size:14px}.pf-rec-h small{color:var(--muted);font-size:12px}
 .pf-chk{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;font-size:13.5px}.pf-chk input{width:17px;height:17px;accent-color:var(--gold)}.pf-chk input:checked+span{text-decoration:line-through;color:var(--faint)}
@@ -1659,22 +1660,23 @@ const GUILDA=(()=>{
  let CENTRAL=null,AVF=[],avQ='',avF='';
  async function carregarAvs(){try{AVF=await CONTA.rpc('guilda_aventureiros_lista')||[];}catch(e){toast(e.message);AVF=[];}}
  function drawAvs(el){
-  const lista=AVF.filter(a=>a.nome.toLowerCase().includes(avQ.toLowerCase())&&(!avF||(avF==='sem'?!a.vinculado:a.vinculado)));
-  const n={'':AVF.length,sem:AVF.filter(a=>!a.vinculado).length,com:AVF.filter(a=>a.vinculado).length};
+  const lista=AVF.filter(a=>a.nome.toLowerCase().includes(avQ.toLowerCase())&&(!avF||(avF==='pend'?a.a_entregar>0:avF==='sem'?!a.vinculado:a.vinculado)));
+  const n={'':AVF.length,sem:AVF.filter(a=>!a.vinculado).length,com:AVF.filter(a=>a.vinculado).length,pend:AVF.filter(a=>a.a_entregar>0).length};
   el.innerHTML=`<div class="g-bar"><button class="gold-btn" id="av-novo">CADASTRAR AVENTUREIRO</button><span class="g-sp"></span>
-    ${[['','TODOS'],['com','COM DISCORD'],['sem','SEM DISCORD']].map(([k,l])=>`<button class="g-chip${avF===k?' on':''}" data-avf="${k}">${l}<span class="n">${n[k]}</span></button>`).join('')}
+    ${[['','TODOS'],['pend','A ENTREGAR'],['com','COM DISCORD'],['sem','SEM DISCORD']].map(([k,l])=>`<button class="g-chip${avF===k?' on':''}" data-avf="${k}">${l}<span class="n">${n[k]}</span></button>`).join('')}
     <label class="search" style="max-width:240px">${svg('search')}<input id="av-q" placeholder="Buscar" aria-label="Buscar aventureiro" value="${esc(avQ)}"></label></div>
    <p style="color:var(--muted);margin:0 0 14px;line-height:1.6;font-size:13px">Cadastre quem ainda não entrou no site. Com o @ do Discord preenchido, o vínculo acontece sozinho no primeiro login dele, mantendo rank e histórico.</p>
-   <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>Aventureiro</th><th class="num">Missões</th><th class="num">Pontos</th><th class="num">Falhas</th><th>Discord</th><th></th></tr></thead><tbody>
+   <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>Aventureiro</th><th class="num">Missões</th><th class="num">Pontos</th><th class="num">Falhas</th><th class="num">Itens a entregar</th><th>Discord</th><th></th></tr></thead><tbody>
    ${lista.map(a=>{const t=T(a.classe);return `<tr><td><div class="g-adv"><img src="${EMB(t.k)}" alt=""><div><b>${esc(a.nome)}</b>${a.fora_ranking?' <span class="g-you">MESTRE</span>':''}<small style="color:${t.c}">${t.k} · ${t.n}${a.obs?` · <span style="color:var(--faint)">${esc(a.obs)}</span>`:''}</small></div></div></td>
-     <td class="num">${a.missoes}</td><td class="num">${a.pontos.toLocaleString('pt-BR')}</td><td class="num">${a.falhas||'–'}</td>
+     <td class="num">${a.missoes}</td><td class="num">${a.pontos.toLocaleString('pt-BR')}</td><td class="num">${a.falhas||'–'}</td><td class="num">${a.a_entregar?`<button class="pf-pend" data-avp="${a.id}" title="Ver itens a entregar">${a.a_entregar}</button>`:'<span style="color:var(--faint)">–</span>'}</td>
      <td>${a.vinculado?`<span style="display:inline-flex;gap:8px;align-items:center">${a.avatar?`<img src="${esc(a.avatar)}" alt="" style="width:24px;height:24px;border-radius:50%">`:''}@${esc(a.usuario||'?')}</span>`:a.discord_usuario?`<span style="color:var(--muted)">@${esc(a.discord_usuario)}</span><br><small style="color:var(--faint)">vincula no 1º login</small>`:'<span style="color:var(--faint)">–</span>'}</td>
-     <td style="white-space:nowrap;text-align:right"><button class="tbtn" data-ave="${a.id}">Editar</button></td></tr>`;}).join('')||'<tr><td colspan="6" style="color:var(--faint)">Ninguém encontrado.</td></tr>'}
+     <td style="white-space:nowrap;text-align:right"><button class="tbtn" data-ave="${a.id}">Editar</button></td></tr>`;}).join('')||'<tr><td colspan="7" style="color:var(--faint)">Ninguém encontrado.</td></tr>'}
    </tbody></table></div>`;
   el.querySelector('#av-novo').onclick=()=>abrirAvForm(null);
   const q=el.querySelector('#av-q');q.oninput=e=>{avQ=e.target.value;drawAvs(el);const n2=el.querySelector('#av-q');n2.focus();n2.setSelectionRange(n2.value.length,n2.value.length);};
   el.querySelectorAll('[data-avf]').forEach(b=>b.onclick=()=>{avF=b.dataset.avf;drawAvs(el);});
   el.querySelectorAll('[data-ave]').forEach(b=>b.onclick=()=>abrirPerfil(+b.dataset.ave));
+  el.querySelectorAll('[data-avp]').forEach(b=>b.onclick=()=>abrirPerfil(+b.dataset.avp,'recompensas'));
  }
  function abrirAvForm(a){
   const ed=!!a;a=a||{};
@@ -1758,7 +1760,7 @@ const GUILDA=(()=>{
     try{const novo=await CONTA.rpc('guilda_ajustar_pontos',{p_id:P.id,p_delta:sinal*n,p_motivo:q('#pf-mo').value.trim()});toast(`${P.nome} agora tem ${Number(novo).toLocaleString('pt-BR')} pontos.`);await atualizarCentral();await recarregar();}catch(e){msg(e.message);}};
    modal.querySelectorAll('[data-rc]').forEach(cb=>cb.onchange=async()=>{const cid=+cb.dataset.rc,item=cb.dataset.ri,on=cb.checked;cb.disabled=true;
     try{await CONTA.rpc('guilda_recompensa_marcar',{p_contrato:cid,p_aventureiro:P.id,p_item:item,p_entregue:on});const c=P.contratos.find(x=>x.id===cid);
-      c.entregues=on?c.entregues.concat(item):c.entregues.filter(x=>x!==item);desenha();}catch(e){toast(e.message);cb.checked=!on;cb.disabled=false;}});
+      c.entregues=on?c.entregues.concat(item):c.entregues.filter(x=>x!==item);desenha();const av=AVF.find(x=>x.id===P.id);if(av){av.a_entregar=pend();if(CENTRAL&&CENTRAL.aba==='g-aventureiros')drawCentral();}}catch(e){toast(e.message);cb.checked=!on;cb.disabled=false;}});
    const bd=q('#pf-desv');if(bd)bd.onclick=async()=>{if(bd.dataset.conf!=='1'){bd.dataset.conf='1';bd.textContent='Confirmar desvínculo';return;}
     try{await CONTA.rpc('guilda_vincular_conta',{p_user:P.user_id,p_aventureiro:null});toast(`${P.nome} foi desvinculado do Discord.`);await atualizarCentral();await recarregar();}catch(e){toast(e.message);}};
    const ba=q('#pf-apagar');if(ba)ba.onclick=async()=>{if(ba.dataset.conf!=='1'){ba.dataset.conf='1';ba.textContent='Confirmar: apagar de vez';return;}
