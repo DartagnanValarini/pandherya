@@ -1565,7 +1565,7 @@ const GUILDA=(()=>{
   const ed=!!c&&!sug;c=c||{};
   const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
   modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="${ed?'Editar contrato':'Novo contrato'}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
-   <div class="kicker">Mestre da Guilda</div><h3>${sug?'Editar sugestão':ed?`Editar contrato nº ${c.id}`:'Novo contrato'}</h3><p style="color:var(--muted);margin:4px 0 16px">${sug?'Ajuste o que quiser. A sugestão só vai para o mural quando você aprovar.':ed?'Os itens não mudam depois de publicado.':'Vai direto para o mural como Aberto.'}</p>
+   <div class="kicker">Mestre da Guilda</div><h3>${sug?'Editar sugestão':ed?`Editar contrato nº ${c.id}`:'Novo contrato'}</h3><p style="color:var(--muted);margin:4px 0 16px">${sug?'Ajuste o que quiser. A sugestão só vai para o mural quando você aprovar.':ed?'Dá para mudar tudo, inclusive os itens a entregar.':'Vai direto para o mural como Aberto.'}</p>
    <form class="fgrid" id="gf">
     <label class="fld full"><span>Título</span><input type="text" id="gf-t" maxlength="120" required value="${esc(c.titulo||'')}" placeholder="Ex.: Caça de trolls"></label>
     <label class="fld"><span>Tipo</span><select id="gf-tipo"><option value="">–</option>${opt(TIPOS.map(x=>[x,x]),c.tipo)}</select></label>
@@ -1576,17 +1576,17 @@ const GUILDA=(()=>{
     <label class="fld"><span>Classe recomendada</span><select id="gf-rec">${opt(TIERS.slice(0,8).map(t=>[t.k,`${t.n} (${t.k})`]),c.classe_rec||'E')}</select></label>
     <label class="fld"><span>Recompensa</span><input type="text" id="gf-rw" maxlength="120" value="${esc(c.recompensa||'')}" placeholder="Ex.: 250 gold + comida"></label>
     <label class="fld"><span>Vagas de aventureiros (0 = fechado, só você coloca)</span><input type="text" inputmode="numeric" id="gf-v" value="${c.vagas??3}"></label>
-    <label class="fld full" style="flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="gf-urg"${c.urgente?' checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:#c0392b"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)"><b style="color:#e0705c">Missão urgente</b><br><small style="color:var(--muted)">O relógio começa assim que publicar, mesmo sem ninguém pegar, e não para quando marcam como concluído: só para quando você der o ok. Fica sempre no topo do mural e do balcão. Precisa de prazo.</small></span></label>
+    <label class="fld full" style="display:flex;flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="gf-urg"${c.urgente?' checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:#c0392b"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)"><b style="color:#e0705c">Missão urgente</b><br><small style="color:var(--muted)">O relógio começa assim que publicar, mesmo sem ninguém pegar, e não para quando marcam como concluído: só para quando você der o ok. Fica sempre no topo do mural e do balcão. Precisa de prazo.</small></span></label>
     <div class="fld full"><span>Prazo (comum: conta a partir de quando alguém aceita · urgente: conta desde a publicação)</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="text" inputmode="numeric" id="gf-pd" value="${ed||sug?Math.floor((c.prazo_horas||0)/24):3}" style="width:80px" aria-label="Dias de prazo"> dias <input type="text" inputmode="numeric" id="gf-ph" value="${ed||sug?(c.prazo_horas||0)%24:0}" style="width:80px" aria-label="Horas de prazo"> horas</div><small>Se o prazo vencer sem o contrato ser marcado como concluído, ele falha: cada participante perde 40% dos pontos que ganharia e o contrato volta para o mural. Deixe 0 e 0 para não ter prazo.</small></div>
-    ${ed?'':`<div class="fld full"><span>Itens a entregar (opcional)</span><div id="gf-itens"></div><div><button type="button" class="tbtn" id="gf-add">Adicionar item</button></div></div>`}
+    <div class="fld full"><span>Itens a entregar (opcional)</span><div id="gf-itens"></div><div><button type="button" class="tbtn" id="gf-add">Adicionar item</button></div>${ed?'<small>Para tirar um item, apague o nome dele. Se o item já tinha entregas registradas, elas somem junto.</small>':''}</div>
     ${sug?'':`<div class="fld full"><span>Integrantes já escolhidos (opcional)</span><div id="gf-int"><p class="fmsg" style="margin:4px 0">Carregando aventureiros...</p></div><small>Qualquer aventureiro cadastrado, com ou sem Discord. O primeiro escolhido é o líder. O relógio do prazo começa quando o contrato é publicado com integrantes.</small></div>`}
     <label class="fld full"><span>Descrição</span><textarea id="gf-d" rows="3" maxlength="3000" placeholder="O que o aventureiro precisa saber">${esc(c.descricao||'')}</textarea></label>
     <div class="full"><button class="gold-btn" type="submit">${ed||sug?'SALVAR':'PUBLICAR NO MURAL'}</button><p class="fmsg err" id="gf-m"></p></div>
    </form></div></div>`;
   modal.hidden=false;
   const box=modal.querySelector('#gf-itens');
-  const add=(x={})=>{const d=document.createElement('div');d.className='g-irow';d.innerHTML=`<input type="text" maxlength="80" placeholder="Item" aria-label="Nome do item" value="${esc(x.nome||'')}"><input type="number" min="1" placeholder="Qtd." aria-label="Quantidade" value="${x.qtd||''}">`;box.appendChild(d);};
-  if(box){(sug&&c.itens&&c.itens.length?c.itens:[{}]).forEach(x=>add(x));modal.querySelector('#gf-add').onclick=()=>add();}
+  const add=(x={})=>{const d=document.createElement('div');d.className='g-irow';if(x.id)d.dataset.id=x.id;d.innerHTML=`<input type="text" maxlength="80" placeholder="Item" aria-label="Nome do item" value="${esc(x.nome||'')}"><input type="number" min="1" placeholder="Qtd." aria-label="Quantidade" value="${x.qtd||''}">`;box.appendChild(d);};
+  if(box){const ini=sug?(c.itens||[]):ed?(c.items||[]).map(i=>({id:i.id,nome:i.nome,qtd:i.qtd})):[];(ini.length?ini:[{}]).forEach(x=>add(x));modal.querySelector('#gf-add').onclick=()=>add();}
   let escolhidos=null;const ib=modal.querySelector('#gf-int');
   if(ib){escolhidos=ed?[...(c.people||[])]:[];
    Promise.resolve(S.av.map(a=>({id:a.id,nome:a.nome,classe:a.classe})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'))).then(lista=>{
@@ -1602,7 +1602,9 @@ const GUILDA=(()=>{
    const p={titulo:v('#gf-t'),tipo:v('#gf-tipo'),bioma:v('#gf-b'),rank:v('#gf-r'),classe_rec:v('#gf-rec'),recompensa:v('#gf-rw'),vagas:(n=>isNaN(n)?3:Math.max(0,Math.min(30,n)))(parseInt(v('#gf-v'))),descricao:v('#gf-d'),prazo_horas:Math.min(2160,Math.max(0,(parseInt(v('#gf-pd'))||0)*24+(parseInt(v('#gf-ph'))||0))),pontos_extra:Math.max(0,parseInt(v('#gf-px'))||0),especial:v('#gf-esp')};
    if(!sug)p.urgente=modal.querySelector('#gf-urg').checked;
    if(p.urgente&&!p.prazo_horas){modal.querySelector('#gf-m').textContent='Missão urgente precisa de um prazo (dias ou horas).';return;}
-   if(box)p.itens=[...box.children].map(r=>({nome:r.children[0].value.trim(),qtd:+r.children[1].value||0})).filter(x=>x.nome&&x.qtd>0);
+   if(box)p.itens=[...box.children].map(r=>({id:r.dataset.id?+r.dataset.id:null,nome:r.children[0].value.trim(),qtd:+r.children[1].value||0})).filter(x=>x.nome&&x.qtd>0);
+   if(ed&&box){const sai=(c.items||[]).filter(i=>!p.itens.some(x=>x.id===i.id)&&c.entregas.some(e=>e.item_id===i.id));
+    if(sai.length&&!confirm(`Você tirou ${sai.map(i=>i.nome).join(', ')}, que já tinha entregas registradas. Elas serão apagadas junto. Continuar?`))return;}
    const btn=ev.submitter||modal.querySelector('#gf button[type=submit]');btn.disabled=true;
    try{if(sug){await CONTA.rpc('guilda_sugestao_salvar',{p_id:c.id,p});await load();toast('Sugestão salva.');abrirSug(c.id);return;}
      const r=ed?await CONTA.rpc('guilda_editar',{p_id:c.id,p}):await CONTA.rpc('guilda_publicar',{p});
