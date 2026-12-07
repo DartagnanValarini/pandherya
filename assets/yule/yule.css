@@ -1,5 +1,5 @@
 /* =========================================================
-   YULE — tema sazonal (liga sozinho de 13/12 a 06/01).
+   YULE — tema sazonal (liga sozinho de 07/12 a 06/01).
    Tudo aqui só vale com a classe "yule" no <html>.
    O Bardo (player de música) também só aparece no Yule.
    ========================================================= */
@@ -22,13 +22,13 @@ html.yule .title .orn i{background:linear-gradient(90deg,transparent,#7aa6c6)}
 html.yule .title .orn b{border-color:#7aa6c6}
 .yl-runa{font-family:Georgia,serif;font-size:15px;line-height:1;color:#9ccbea}
 
-/* aurora + pingentes de gelo (só na home) */
+/* aurora (só na home) e pingentes de gelo (no site todo) */
 .yl-aurora{position:absolute;left:-10%;right:-10%;top:-60px;height:260px;z-index:4;pointer-events:none;filter:blur(6px);
   background:radial-gradient(ellipse 40% 60% at 30% 30%,rgba(72,214,170,.28),transparent 70%),radial-gradient(ellipse 35% 50% at 62% 25%,rgba(110,150,255,.22),transparent 70%),radial-gradient(ellipse 25% 40% at 85% 35%,rgba(150,110,240,.16),transparent 70%);
   animation:ylAur 14s ease-in-out infinite}
 @keyframes ylAur{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:.9;transform:translateX(40px)}}
 html.yl-solst .yl-aurora{opacity:1;filter:blur(4px) saturate(1.4)}
-.yl-gelo{position:absolute;left:0;top:0;width:100%;height:26px;z-index:4;pointer-events:none}
+.yl-gelo{position:absolute;left:0;top:0;width:100%;height:26px;z-index:26;pointer-events:none}
 
 /* faixa da contagem */
 .yl-conta{margin-top:14px;display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;background:rgba(6,10,20,.72);border:1px solid #2b3d55;font-size:12px;color:#d6e6f5;letter-spacing:.04em;text-shadow:none;pointer-events:auto;max-width:100%}
@@ -47,7 +47,6 @@ html.yl-solst .yl-aurora{opacity:1;filter:blur(4px) saturate(1.4)}
 .yl-neve-btn{position:absolute;left:16px;bottom:16px;z-index:31;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border-radius:6px;border:1px solid #2b3d55;background:rgba(6,10,20,.78);color:#c7dcef;font-size:12px;cursor:pointer}
 .yl-neve-btn:hover{border-color:#4b7aa3}
 .yl-neve-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
-html:not(.yl-home) .yl-neve-btn{display:none}
 
 /* ---------- O Bardo ---------- */
 .bardo{position:absolute;right:16px;bottom:16px;z-index:31;width:330px;max-width:calc(100% - 32px);border-radius:10px;background:rgba(10,12,22,.94);border:1px solid #3a2a1a;box-shadow:0 8px 30px rgba(0,0,0,.6);color:#dcd8cc;font-family:var(--ui)}

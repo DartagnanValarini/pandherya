@@ -1,12 +1,12 @@
 /* =========================================================
    YULE — tema sazonal do Pandherya
-   Liga sozinho de 13/12 a 06/01 e desliga sozinho depois.
+   Liga sozinho de 07/12 a 06/01 e desliga sozinho depois.
    Para testar fora da época: ?yule=1 (liga), ?yule=0 (desliga),
    ?yuledata=2026-12-25 (finge que hoje é essa data).
    ========================================================= */
 (function(){
 const YULE_CFG={
-  inicio:{m:12,d:13},   // começa em 13/12
+  inicio:{m:12,d:7},    // começa em 07/12
   fim:{m:1,d:6},        // termina em 06/01 (inclusive)
   solsticio:{m:12,d:21},
   // imagens da home durante o Yule, na ordem das abas (Cartografia, Personagens, Ordens & Casas, Biblioteca)
@@ -60,7 +60,8 @@ function iniciar(){
   home.querySelectorAll('.panel>img').forEach((img,i)=>{if(YULE_CFG.imagens[i]){img.src=YULE_CFG.imagens[i];img.style.objectPosition=YULE_CFG.posicoes[i];}});
   const orn=home.querySelector('.title .orn');
   if(orn){const b=orn.querySelector('b');if(b){b.insertAdjacentHTML('beforebegin','<span class="yl-runa" aria-hidden="true">ᛃ</span>');b.insertAdjacentHTML('afterend','<span class="yl-runa" aria-hidden="true">ᛋ</span>');}}
-  home.insertAdjacentHTML('afterbegin',`<div class="yl-aurora" aria-hidden="true"></div><svg class="yl-gelo" viewBox="0 0 1390 26" preserveAspectRatio="none" aria-hidden="true"><path d="${gelo()}" fill="#cfe4f5" fill-opacity=".55"/></svg>`);
+  home.insertAdjacentHTML('afterbegin','<div class="yl-aurora" aria-hidden="true"></div>');
+  stage.insertAdjacentHTML('beforeend',`<svg class="yl-gelo" viewBox="0 0 1390 26" preserveAspectRatio="none" aria-hidden="true"><path d="${gelo()}" fill="#cfe4f5" fill-opacity=".55"/></svg>`);
   const tit=home.querySelector('.title');
   if(tit){
     let html='';
@@ -70,7 +71,7 @@ function iniciar(){
     if(html)tit.insertAdjacentHTML('beforeend',html);
   }
 
-  /* ---------- Neve (só na home) ---------- */
+  /* ---------- Neve (no site todo, por cima de tudo, com botão para desligar) ---------- */
   const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(store.neve===undefined)store.neve=!reduz;
   const cv=document.createElement('canvas');cv.className='yl-neve';cv.setAttribute('aria-hidden','true');
@@ -81,14 +82,13 @@ function iniciar(){
     const n=Math.round(Math.min(140,W*H/9000));fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:.35+Math.random()*.9,o:.35+Math.random()*.5,f:Math.random()*6.28}));}
   function passo(){ctx.clearRect(0,0,W,H);for(const p of fl){p.y+=p.v;p.f+=.01;p.x+=Math.sin(p.f)*.35;if(p.y>H+4){p.y=-4;p.x=Math.random()*W;}
       ctx.globalAlpha=p.o;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle='#e8f2ff';ctx.fill();}raf=requestAnimationFrame(passo);}
-  function atualizaNeve(){const naHome=!home.hidden;document.documentElement.classList.toggle('yl-home',naHome);
+  function atualizaNeve(){
     bt.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7L4 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>Neve: ${store.neve?'ligada':'desligada'}`;
     bt.setAttribute('aria-pressed',store.neve?'true':'false');bt.setAttribute('aria-label',`Neve: ${store.neve?'ligada':'desligada'}`);
-    const liga=store.neve&&naHome;cv.hidden=!liga;
+    const liga=store.neve;cv.hidden=!liga;
     if(liga&&!raf){tam();passo();}if(!liga&&raf){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,W,H);}}
   bt.addEventListener('click',()=>{store.neve=!store.neve;salvar();atualizaNeve();});
   addEventListener('resize',()=>{if(raf)tam();});
-  new MutationObserver(atualizaNeve).observe(home,{attributes:true,attributeFilter:['hidden']});
   atualizaNeve();
 
   /* ---------- Jólakötturinn ---------- */
