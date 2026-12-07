@@ -1,0 +1,114 @@
+/* =========================================================
+   YULE — tema sazonal (liga sozinho de 13/12 a 06/01).
+   Tudo aqui só vale com a classe "yule" no <html>.
+   O Bardo (player de música) também só aparece no Yule.
+   ========================================================= */
+
+/* ---------- Home: imagens e brilho ---------- */
+html.yule .home .panel>img{filter:brightness(.62) saturate(.85)}
+html.yule .home .panel:hover>img,html.yule .home .panel:focus-visible>img{filter:brightness(.92) saturate(1)}
+html.yule .home .panel::after{background:linear-gradient(180deg,rgba(10,22,40,.5),rgba(0,0,0,.04) 40%,rgba(4,8,16,.72))}
+html.yule .home .panel:hover::after{background:linear-gradient(180deg,rgba(10,22,40,.4),rgba(0,0,0,0) 40%,rgba(30,12,4,.66))}
+html.yule .home .panel:hover{box-shadow:inset 0 -120px 120px -60px rgba(240,122,40,.32)}
+html.yule .plabel{top:37%}
+html.yule .ico{border-color:rgba(191,227,255,.25);background:rgba(6,12,24,.45);color:#d6e6f5}
+html.yule .panel:hover .ico{border-color:rgba(240,162,74,.5);background:rgba(24,12,4,.5);color:#f6c27a}
+html.yule .plabel>span{color:#e4ecf4}
+html.yule .panel:hover .plabel>span{color:var(--gold-lt);text-shadow:0 0 18px rgba(240,122,40,.55),0 2px 14px #000}
+html.yule .pmore b{border-color:#b0702e;color:#f6c27a;background:rgba(20,8,2,.55)}
+html.yule .title h1 img{filter:drop-shadow(0 0 22px rgba(150,200,255,.25)) drop-shadow(0 4px 18px rgba(0,0,0,.9))}
+html.yule .title .orn{color:#9ccbea}
+html.yule .title .orn i{background:linear-gradient(90deg,transparent,#7aa6c6)}
+html.yule .title .orn b{border-color:#7aa6c6}
+.yl-runa{font-family:Georgia,serif;font-size:15px;line-height:1;color:#9ccbea}
+
+/* aurora + pingentes de gelo (só na home) */
+.yl-aurora{position:absolute;left:-10%;right:-10%;top:-60px;height:260px;z-index:4;pointer-events:none;filter:blur(6px);
+  background:radial-gradient(ellipse 40% 60% at 30% 30%,rgba(72,214,170,.28),transparent 70%),radial-gradient(ellipse 35% 50% at 62% 25%,rgba(110,150,255,.22),transparent 70%),radial-gradient(ellipse 25% 40% at 85% 35%,rgba(150,110,240,.16),transparent 70%);
+  animation:ylAur 14s ease-in-out infinite}
+@keyframes ylAur{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:.9;transform:translateX(40px)}}
+html.yl-solst .yl-aurora{opacity:1;filter:blur(4px) saturate(1.4)}
+.yl-gelo{position:absolute;left:0;top:0;width:100%;height:26px;z-index:4;pointer-events:none}
+
+/* faixa da contagem */
+.yl-conta{margin-top:14px;display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;background:rgba(6,10,20,.72);border:1px solid #2b3d55;font-size:12px;color:#d6e6f5;letter-spacing:.04em;text-shadow:none;pointer-events:auto;max-width:100%}
+.yl-conta b{color:#f6c27a;font-weight:600}
+.yl-conta .d{color:#6f8aa6}
+.yl-conta .brasa{width:7px;height:7px;flex:none;border-radius:50%;background:#f0a24a;box-shadow:0 0 10px #f07a28;animation:ylBrasa 2.4s ease-in-out infinite}
+@keyframes ylBrasa{0%,100%{opacity:.6}50%{opacity:1}}
+.yl-conta.solst{background:#1a1008;border-color:#8a5524;color:#f3e6cf;box-shadow:0 0 24px rgba(240,122,40,.2)}
+.yl-conta.solst .r{font-family:Georgia,serif;font-size:16px;color:#f6c27a}
+.yl-noites{display:inline-flex;gap:4px}
+.yl-noites i{display:block;width:8px;height:8px;transform:rotate(45deg);border:1px solid #3a4a60}
+.yl-noites i.on{background:#f0a24a;border-color:#f0a24a}
+
+/* ---------- Neve ---------- */
+.yl-neve{position:absolute;inset:0;z-index:25;pointer-events:none}
+.yl-neve-btn{position:absolute;left:16px;bottom:16px;z-index:31;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border-radius:6px;border:1px solid #2b3d55;background:rgba(6,10,20,.78);color:#c7dcef;font-size:12px;cursor:pointer}
+.yl-neve-btn:hover{border-color:#4b7aa3}
+.yl-neve-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+html:not(.yl-home) .yl-neve-btn{display:none}
+
+/* ---------- O Bardo ---------- */
+.bardo{position:absolute;right:16px;bottom:16px;z-index:31;width:330px;max-width:calc(100% - 32px);border-radius:10px;background:rgba(10,12,22,.94);border:1px solid #3a2a1a;box-shadow:0 8px 30px rgba(0,0,0,.6);color:#dcd8cc;font-family:var(--ui)}
+.bd-bar{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.bd-play{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #b0702e;background:#2a1708;color:#f6c27a;display:grid;place-items:center;cursor:pointer}
+.bd-play:hover{background:#3a200c}
+.bd-play svg{width:16px;height:16px;fill:currentColor}
+.bd-txt{min-width:0;flex:1}
+.bd-k{font-family:var(--display);font-size:10px;letter-spacing:.25em;color:#b0702e}
+.bd-t{font-size:13px;color:#ece3d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-ico{flex:none;width:36px;height:36px;border-radius:6px;border:1px solid #2b2f40;background:none;color:#8c90a0;display:grid;place-items:center;cursor:pointer}
+.bd-ico:hover{color:#f6c27a;border-color:#6b4220}
+.bd-ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bd-video{display:none;margin:0 12px 0;border-radius:8px;overflow:hidden;background:#05070d;aspect-ratio:16/9}
+.bardo.tem-video .bd-video{display:block;margin-top:12px}
+.bd-video iframe,.bd-video>div{display:block;width:100%;height:100%;border:0}
+.bardo:not(.aberto).tem-video .bd-video{margin:10px 12px 0;width:200px;max-width:calc(100% - 24px)}
+.bd-mais{display:none}
+.bardo.aberto .bd-mais{display:block}
+.bd-ctl{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px 10px}
+.bd-ctl button{width:40px;height:40px;border-radius:50%;border:0;background:none;color:#dcd8cc;display:grid;place-items:center;cursor:pointer}
+.bd-ctl button:hover{color:#f6c27a}
+.bd-ctl svg{width:17px;height:17px;fill:currentColor}
+.bd-ctl input{width:90px;accent-color:#f0a24a}
+.bd-lista{list-style:none;margin:0;padding:6px 8px 8px;border-top:1px solid #1d2232;max-height:236px;overflow-y:auto}
+.bd-lista button{width:100%;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;border:0;background:none;text-align:left;cursor:pointer;color:#dcd8cc}
+.bd-lista button:hover{background:#151a2a}
+.bd-lista button.on{background:#1a130b}
+.bd-lista button.on .n{color:#f6c27a}
+.bd-lista .n{width:18px;font-size:11px;color:#6c7083;text-align:right;flex:none}
+.bd-lista .tt{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-lista button.on .tt{color:#f6c27a}
+.bd-lista .a{display:block;font-size:11px;color:#8c90a0}
+.bd-lista button.erro{opacity:.4}
+.bd-nota{margin:0;padding:8px 14px 12px;border-top:1px solid #1d2232;font-size:11px;line-height:1.5;color:#8c90a0}
+
+/* ---------- Jólakötturinn ---------- */
+.yl-olhos{position:absolute;z-index:6;display:flex;gap:9px;padding:14px;border:0;background:none;cursor:pointer}
+.yl-olhos span{width:7px;height:5px;border-radius:50%;background:#f5c542;box-shadow:0 0 10px #f5c542;animation:ylPisca 6s infinite}
+@keyframes ylPisca{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.yl-gato{max-width:460px;width:100%;border-radius:12px;background:#0e1220;border:1px solid #6b4220;box-shadow:0 0 40px rgba(240,140,60,.15);padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.yl-gato h2{margin:0;font-family:var(--display);font-size:22px;font-weight:600;color:#f6c27a}
+.yl-gato p{margin:0;max-width:380px;font-size:13px;color:#a9adbb;line-height:1.55}
+.yl-gato .cont{padding:5px 12px;border-radius:999px;background:#0a0f1c;border:1px solid #232a40;font-size:12px;color:#c2bfb4}
+.yl-gato button{height:40px;padding:0 20px;border-radius:6px;border:1px solid #b0702e;background:#2a1708;color:#f6c27a;font-size:11px;letter-spacing:.25em;cursor:pointer}
+
+/* ---------- Guilda: aura Jól (gelo e brasa) ---------- */
+.g-esp.e-jol{--c1:#6fb8f0;--c2:#ffe7c2;--c3:#8a4a12;--aura:rgba(120,190,255,.5)}
+.g-esp.e-jol::before{animation:gEspAura 3.2s ease-in-out infinite,ylJolAura 6s ease-in-out infinite}
+@keyframes ylJolAura{0%,100%{background:radial-gradient(closest-side,rgba(120,190,255,.5),transparent)}50%{background:radial-gradient(closest-side,rgba(240,140,60,.45),transparent)}}
+.e-jol .g-esp-fx span{background:#eaf4ff;box-shadow:0 0 6px #9fd0ff;animation-name:ylNeveCai}
+@keyframes ylNeveCai{0%{transform:translate(0,-420px);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),0);opacity:0}}
+.g-esp-kick.e-jol{--c1:#6fb8f0;--c3:#8a4a12;--aura:rgba(120,190,255,.5)}
+
+/* ---------- Celular ---------- */
+@media (max-width:760px){
+  html.yule .home{padding-top:215px}
+  html.yule .plabel{top:50%}
+  html.yule .home .panel:first-of-type>img{object-position:50% 40%!important}
+  .bardo{width:auto;left:12px;right:12px;bottom:12px}
+  .yl-neve-btn{left:auto;right:8px;bottom:auto;top:8px;width:36px;padding:0;justify-content:center;font-size:0;gap:0}
+  .yl-conta{font-size:11px;padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){.yl-aurora,.yl-olhos span,.yl-conta .brasa{animation:none}}

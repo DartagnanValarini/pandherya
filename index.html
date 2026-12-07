@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap&text=FLK!%20STUDIOS">
+<link rel="stylesheet" href="assets/yule/yule.css">
 <style>
 /* Layout: icon rail at left, routed views to the right (home = four vertical photo panels), thin footer.
    Palette taken from the Pandherya brand book: deep navy night + forged gold. */
@@ -705,6 +706,7 @@ output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidd
 <div class="tip" id="tip"></div>
 <div class="modal" id="modal" hidden></div>
 
+<script src="assets/yule/yule.js"></script>
 <script>
 const cap=t=>t.charAt(0).toLocaleUpperCase('pt-BR')+t.slice(1);
 const normClasse=t=>{const v=[];String(t||'').split(/\s*(?:,|;|\/|\||\+|&|\s+e\s+)\s*/i).map(x=>cap(x.trim())).filter(Boolean).forEach(x=>{if(!v.some(y=>y.toLowerCase()===x.toLowerCase()))v.push(x);});return v.join(', ');};
@@ -1358,8 +1360,8 @@ const GUILDA=(()=>{
  const TIPOS=['Coleta','Caça','Extermínio','Exploração','Escolta','Resgate','Transporte','Defesa','Investigação','Especial'];
  const ST={aberto:'Aberto',andamento:'Em andamento',conferencia:'A conferir',esgotada:'Tempo esgotado',honrada:'Honrada',fracassada:'Fracassada'};
  /* missões especiais: tipo -> nome, runa do brasão e nome escrito em runas (Elder Futhark) */
- const ESP={arcana:{n:'Arcana',runa:'ᛟ',txt:'ᚨᚱᚲᚨᚾᚨ'},lendaria:{n:'Lendária',runa:'ᚱ',txt:'ᛚᛖᚾᛞᚨᚱᛁᚨ'},ragnarok:{n:'Ragnarök',runa:'ᛏ',txt:'ᚱᚨᚷᚾᚨᚱᛟᚲ'}};
- const espTag=c=>ESP[c.especial]?`<span class="g-tag esp">${c.especial==='lendaria'?'★':c.especial==='ragnarok'?'🜂':'✦'} ${ESP[c.especial].n}</span>`:'';
+ const ESP={arcana:{n:'Arcana',runa:'ᛟ',txt:'ᚨᚱᚲᚨᚾᚨ'},lendaria:{n:'Lendária',runa:'ᚱ',txt:'ᛚᛖᚾᛞᚨᚱᛁᚨ'},ragnarok:{n:'Ragnarök',runa:'ᛏ',txt:'ᚱᚨᚷᚾᚨᚱᛟᚲ'},jol:{n:'Jól',runa:'ᛃ',txt:'ᛃᛟᛚ'}};
+ const espTag=c=>ESP[c.especial]?`<span class="g-tag esp">${c.especial==='lendaria'?'★':c.especial==='ragnarok'?'🜂':c.especial==='jol'?'ᛃ':'✦'} ${ESP[c.especial].n}</span>`:'';
  const espRunas=c=>ESP[c.especial]?`<div class="g-esp-runas" aria-hidden="true">${ESP[c.especial].txt}</div>`:'';
  /* envolve o card (button.g-card) na moldura especial; as bandeirinhas ficam fora do pergaminho */
  function espWrap(c,card,r,flags=''){
@@ -1628,7 +1630,7 @@ const GUILDA=(()=>{
     <label class="fld"><span>Bioma</span><select id="gf-b"><option value="">–</option>${opt(BIOMAS.map(x=>[x,x]),c.bioma)}</select></label>
     <label class="fld"><span>Rank do contrato</span><select id="gf-r">${opt(Object.keys(VAL).map(k=>[k,`${k} · +${VAL[k]*6} pts`]),c.rank||'E')}</select></label>
     <label class="fld"><span>Pontos extras (além do rank)</span><input type="text" inputmode="numeric" id="gf-px" value="${c.pontos_extra||0}"></label>
-    <label class="fld"><span>Missão especial</span><select id="gf-esp"><option value="">Não (contrato comum)</option>${opt(Object.entries(ESP).map(([k,e])=>[k,`${e.n} · ${k==='arcana'?'aura violeta':k==='lendaria'?'aura dourada':'aura de fogo'}`]),c.especial||'')}</select></label>
+    <label class="fld"><span>Missão especial</span><select id="gf-esp"><option value="">Não (contrato comum)</option>${opt(Object.entries(ESP).filter(([k])=>k!=='jol'||(window.YULE&&window.YULE.ativo)||c.especial==='jol').map(([k,e])=>[k,`${e.n} · ${k==='arcana'?'aura violeta':k==='lendaria'?'aura dourada':k==='jol'?'aura de gelo e brasa (Yule)':'aura de fogo'}`]),c.especial||'')}</select></label>
     <label class="fld"><span>Classe recomendada</span><select id="gf-rec">${opt(TIERS.slice(0,8).map(t=>[t.k,`${t.n} (${t.k})`]),c.classe_rec||'E')}</select></label>
     <label class="fld"><span>Recompensa</span><input type="text" id="gf-rw" maxlength="120" value="${esc(c.recompensa||'')}" placeholder="Ex.: 250 gold + comida"></label>
     <label class="fld"><span>Vagas de aventureiros (0 = fechado, só você coloca)</span><input type="text" inputmode="numeric" id="gf-v" value="${c.vagas??3}"></label>
