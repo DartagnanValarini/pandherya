@@ -808,6 +808,9 @@ output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidd
 .yu-box .kicker{color:#7ea6c4}
 .yu-noite{font-family:var(--display);font-size:22px;color:#bfe3ff;margin:10px 0}
 .as-lock b{color:var(--gold)}
+.as-price b.as-ceu{font-size:clamp(19px,2vw,23px);line-height:1.25;flex:0 0 44%}
+@media(max-width:600px){.as-price{flex-direction:column;align-items:flex-start}.as-price b.as-ceu{flex:none}}
+.as-price p b{color:var(--gold);font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit}
 .md-card{cursor:default}
 .md-board{align-items:start}
 .g-esp .md-tag{display:none}
@@ -2289,8 +2292,8 @@ const CONTEUDO={
 
 /* ---- eventos (#eventos) ----
    Por enquanto fora do menu e do Meu Perfil: só abre por link (pandherya.com.br/#eventos).
-   Amigo secreto no Supabase: tabelas amigo_* e funções amigo_*. Endereço só aparece para quem tirou a pessoa e para os admins;
-   os pares (amigo_pares) não são lidos por ninguém além do próprio jogador, nem pelos admins. */
+   Amigo secreto no Supabase: tabelas amigo_* e funções amigo_*. O presente é um item do jogo (sem endereço).
+   Os pares (amigo_pares) não são lidos por ninguém além do próprio jogador, nem pelos admins. */
 {
  const s=page('eventos','cal','Eventos','O que está acontecendo em Pandherya agora','<div id="ev"></div>');
  const box=s.querySelector('#ev');
@@ -2300,38 +2303,36 @@ const CONTEUDO={
  async function pub(fn,args={}){const hd=(await CONTA.cabecalho().catch(()=>null))||{apikey:CONFIG.dbKey};
   const r=await fetch(`${CONFIG.dbUrl}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign(hd,{'Content-Type':'application/json'}),body:JSON.stringify(args)});
   if(!r.ok)throw new Error('Não foi possível carregar agora.');return r.json();}
- const brl=v=>'R$ '+Number(v).toLocaleString('pt-BR');
  const dia=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'–';
- const endTxt=e=>`<b>${esc(e.nome)}</b><br>${esc(e.rua)}, ${esc(e.num)}${e.comp?' – '+esc(e.comp):''}<br>${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)}<br>CEP ${esc(e.cep)}${e.fone?`<br>Tel. ${esc(e.fone)}`:''}`;
  const ITX={cultivador:'Incluído em todos os pacotes.',foice:'A partir do pacote de R$ 35.',roupa:'A partir do pacote de R$ 35.','urso-branco':'A partir do pacote de R$ 50.',aura:'Exclusiva do pacote de R$ 100.','urso-esqueletico':'Exclusivo do pacote de R$ 100.'};
 
  function amigoHTML(){
   if(!A)return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>Amigo Secreto de Yule</h3></div><p class="fmsg">Carregando...</p></section>`;
   const eu=A.eu,sort=A.sorteado;let me='';
   if(!CONTA.logado)me=`<div class="as-state"><h5>Entre para participar</h5><p>A página é aberta para todos, mas para se inscrever e depois ver quem você tirou é preciso entrar com a sua conta do Discord. É ela que garante que só você vê o seu amigo secreto.</p><button class="g-discord" id="as-login">${DISCORD_SVG}Entrar com Discord</button></div>`;
-  else if(!sort&&!eu)me=`<div class="as-state"><h5>Você ainda não está inscrito</h5><p>Precisamos do seu endereço para quem te tirar conseguir mandar o presente. Ele <b>só aparece para quem te tirar</b> e para os admins do evento.</p><button class="gold-btn" id="as-entrar">QUERO PARTICIPAR</button></div>`;
+  else if(!sort&&!eu)me=`<div class="as-state"><h5>Você ainda não está inscrito</h5><p>É só confirmar o seu personagem e, se quiser, deixar uma dica do que gostaria de ganhar. O presente é um item do jogo, entregue no servidor.</p><button class="gold-btn" id="as-entrar">QUERO PARTICIPAR</button></div>`;
   else if(!sort&&eu)me=`<div class="as-state ok"><h5>Você está dentro!</h5><p>O sorteio acontece em <b>${dia(A.sorteio_em)}</b>, quando as inscrições fecharem. Depois disso, quem você tirou aparece aqui.</p>
-    <div class="as-addr" style="margin:0 0 12px;max-width:none"><small>Seu endereço de entrega</small>${endTxt(eu.endereco)}${eu.dica?`<div class="dica"><small>Sua dica de presente</small>${esc(eu.dica)}</div>`:''}</div>
-    <div class="as-btns"><button class="tbtn" id="as-edit">Editar endereço e dica</button><button class="tbtn" id="as-sair" style="color:#e07a7a">Sair do amigo secreto</button></div></div>`;
+    <div class="as-addr" style="margin:0 0 12px;max-width:none"><small>Participando como</small><b>${esc(eu.personagem)}</b><div class="dica"><small>Sua dica de presente</small>${eu.dica?esc(eu.dica):'<span style="color:var(--faint)">Nenhuma. Quem te tirar escolhe livremente.</span>'}</div></div>
+    <div class="as-btns"><button class="tbtn" id="as-edit">Editar dica</button><button class="tbtn" id="as-sair" style="color:#e07a7a">Sair do amigo secreto</button></div></div>`;
   else if(sort&&eu&&A.tirou){const t=A.tirou;
    me=`<div class="as-env">${aberto?`<div class="reveal"><div class="kicker">Seu amigo secreto</div><h5 style="margin-top:14px">Você tirou</h5><div class="nm">${esc(t.personagem)}</div>${t.usuario?`<small style="color:var(--muted)">@${esc(t.usuario)}</small>`:''}
-     <div class="as-addr"><small>Enviar para</small>${endTxt(t.endereco)}${t.dica?`<div class="dica"><small>Dica de ${esc(t.personagem)}</small>${esc(t.dica)}</div>`:''}</div>
-     <p class="as-lock">Presente de até <b>${brl(A.valor)}</b> · enviar até ${dia(A.enviar_ate)} · Só você vê isso. Não conte para ninguém!</p>
-     <div class="as-btns" style="justify-content:center;margin-top:10px"><button class="tbtn" id="as-fechar">Esconder</button><button class="tbtn${eu.enviou?' on':''}" id="as-enviei">${eu.enviou?'✓ Presente enviado':'Já enviei o presente'}</button></div></div>`
+     <div class="as-addr"><small>Dica de ${esc(t.personagem)}</small>${t.dica?esc(t.dica):'<span style="color:var(--faint)">Não deixou dica. Surpreenda!</span>'}</div>
+     <p class="as-lock">Presente: um item do jogo · <b>${esc(A.presente)}</b> · entregar até ${dia(A.enviar_ate)} · Só você vê isso. Não conte para ninguém!</p>
+     <div class="as-btns" style="justify-content:center;margin-top:10px"><button class="tbtn" id="as-fechar">Esconder</button><button class="tbtn${eu.enviou?' on':''}" id="as-enviei">${eu.enviou?'✓ Presente entregue':'Já entreguei o presente'}</button></div></div>`
     :`<div class="kicker">Seu amigo secreto</div><button class="seal" id="as-abrir" aria-label="Abrir o envelope">ᚷ</button><h5>O sorteio foi feito. Clique no selo para ver quem você tirou.</h5><p class="as-lock">Confira se ninguém está olhando a sua tela.</p>`}</div>`;}
   else me=`<div class="as-state"><h5>Inscrições encerradas</h5><p>O sorteio deste ano já foi feito. Fique de olho no Discord para o próximo.</p></div>`;
-  return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>${esc(A.nome)}</h3><span>Troca de presentes de verdade entre os aventureiros de Pandherya</span></div>
-   <div class="as-grid"><div class="box"><div class="as-price"><b><small>R$</small>${A.valor}</b><p>Valor do presente. Pode ser algo de Valheim, nórdico, RPG ou o que combinar com a dica da pessoa. O frete fica por conta de quem envia.</p></div>
+  return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>${esc(A.nome)}</h3><span>Troca de presentes entre os aventureiros de Pandherya, dentro do jogo</span></div>
+   <div class="as-grid"><div class="box"><div class="as-price"><b class="as-ceu">${esc(A.presente)}</b><p>O presente é um <b>item do jogo</b>, entregue dentro do servidor. Pode ser equipamento, comida, material, decoração... o que combinar com a dica da pessoa.</p></div>
     <ol class="as-steps">
-     <li><div><b>Entre e se inscreva</b><span>Com a conta do Discord. Você informa o endereço de entrega e, se quiser, uma dica do que gosta.</span></div></li>
+     <li><div><b>Entre e se inscreva</b><span>Com a conta do Discord. Você confirma o seu personagem e, se quiser, deixa uma dica do que gostaria de ganhar.</span></div></li>
      <li><div><b>Sorteio pelo site</b><span>Quando as inscrições fecharem, os admins fazem o sorteio aqui. Ninguém tira a si mesmo e ninguém vê os pares, nem os admins.</span></div></li>
-     <li><div><b>Veja quem você tirou</b><span>Aqui na página do evento aparece o nome do personagem, o nome e o endereço para envio.</span></div></li>
-     <li><div><b>Mande o presente</b><span>Envie até a data limite e marque “já enviei”. Depois é só esperar o seu chegar.</span></div></li>
+     <li><div><b>Veja quem você tirou</b><span>Aqui na página do evento aparece o personagem que você tirou e a dica dele.</span></div></li>
+     <li><div><b>Entregue o presente no jogo</b><span>Entregue o item ao personagem até a data limite e marque “já entreguei”. Depois é só esperar o seu.</span></div></li>
     </ol>
-    <div class="as-dates"><div class="${sort?'':'on'}"><small>Inscrições até</small><b>${dia(A.inscricoes_ate)}</b></div><div class="${sort?'on':''}"><small>Sorteio</small><b>${dia(A.sorteio_em)}</b></div><div><small>Enviar até</small><b>${dia(A.enviar_ate)}</b></div></div></div>
+    <div class="as-dates"><div class="${sort?'':'on'}"><small>Inscrições até</small><b>${dia(A.inscricoes_ate)}</b></div><div class="${sort?'on':''}"><small>Sorteio</small><b>${dia(A.sorteio_em)}</b></div><div><small>Entregar até</small><b>${dia(A.enviar_ate)}</b></div></div></div>
     <div class="as-me">${me}<div class="box"><h4 style="margin-bottom:10px">Inscritos <span style="color:var(--muted);font-family:var(--ui);font-size:13px">· ${A.inscritos.length}</span></h4>
      <div class="as-ppl">${A.inscritos.length?A.inscritos.map(n=>`<span class="${eu&&n===eu.personagem?'me':''}"><i>${esc(String(n)[0]||'?')}</i>${esc(n)}</span>`).join(''):'<small style="color:var(--faint)">Ninguém ainda. Seja o primeiro!</small>'}</div>
-     <p style="color:var(--faint);font-size:12px;margin:10px 0 0">Só os nomes dos personagens são públicos. Endereços nunca aparecem aqui.</p></div></div></div></section>`;
+     <p style="color:var(--faint);font-size:12px;margin:10px 0 0">Só os nomes dos personagens são públicos. Quem tirou quem fica em segredo.</p></div></div></div></section>`;
  }
  function pacoteHTML(){
   const it=k=>byId('itens',k);
@@ -2364,8 +2365,8 @@ const CONTEUDO={
   box.innerHTML=`<div class="tabs" id="ev-tabs">${[['todos','TODOS'],['amigo','AMIGO SECRETO'],['pacote','PACOTE DE ITENS'],['yule','YULE']].map(([k,l])=>`<button data-f="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
    ${tab==='todos'?`<div class="ev-feat">
     <button class="ev-card" data-go="amigo"><div class="ev-art"><img src="assets/yule/menu3.jpg" alt="" style="object-position:50% 30%"><span class="chip live">${A&&A.sorteado?'SORTEIO FEITO':'INSCRIÇÕES ABERTAS'}</span></div>
-     <div class="ev-body"><h4>Amigo Secreto de Yule</h4><p>Os aventureiros trocam presentes de verdade, pelo correio. O sorteio é feito aqui no site.</p>
-     <div class="ev-meta">${A?`<span>Presente de ${brl(A.valor)}</span><span>${A.inscritos.length} inscrito${A.inscritos.length===1?'':'s'}</span>${ins?'<span class="ok">Você está dentro</span>':''}`:''}</div><em>PARTICIPAR →</em></div></button>
+     <div class="ev-body"><h4>Amigo Secreto de Yule</h4><p>Os aventureiros trocam presentes dentro do jogo. O sorteio é feito aqui no site.</p>
+     <div class="ev-meta">${A?`<span>Presente: item do jogo</span><span>${A.inscritos.length} inscrito${A.inscritos.length===1?'':'s'}</span>${ins?'<span class="ok">Você está dentro</span>':''}`:''}</div><em>PARTICIPAR →</em></div></button>
     <button class="ev-card" data-go="pacote"><div class="ev-art"><img src="assets/doacao-t8.jpg" alt=""><span class="chip">SEMPRE DISPONÍVEL</span></div>
      <div class="ev-body"><h4>Pacote de Itens</h4><p>Apoie o servidor e receba itens exclusivos. Aqui está tudo explicado: o que vem em cada pacote e como recebe.</p><div class="ev-meta"><span>De R$ 15 a R$ 100</span><span>Entrega no jogo</span></div><em>VER PACOTES →</em></div></button>
     <button class="ev-card" data-go="yule"><div class="ev-art"><img src="assets/yule/menu1.jpg" alt="" style="object-position:4% 50%"><span class="chip live">${window.YULE&&window.YULE.ativo?'ACONTECENDO':'07/12 A 06/01'}</span></div>
@@ -2375,41 +2376,27 @@ const CONTEUDO={
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;desenha();s.scrollTop=0;});
   const on=(id,f)=>{const el=box.querySelector('#'+id);if(el)el.onclick=f;};
   on('as-login',CONTA.entrar);on('as-entrar',()=>form());on('as-edit',()=>form(A.eu));
-  on('as-sair',()=>{modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Sair do amigo secreto"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Amigo secreto</div><h3>Sair do amigo secreto?</h3><p style="color:var(--muted)">Sua inscrição e seu endereço são apagados.</p>
+  on('as-sair',()=>{modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Sair do amigo secreto"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Amigo secreto</div><h3>Sair do amigo secreto?</h3><p style="color:var(--muted)">Sua inscrição é apagada.</p>
     <p style="display:flex;gap:10px"><button class="gold-btn" id="as-x">SAIR</button><button class="tbtn" id="as-c">Cancelar</button></p></div></div>`;modal.hidden=false;
     modal.querySelector('#as-c').onclick=closeModal;modal.querySelector('#as-x').onclick=async()=>{try{await CONTA.rpc('amigo_sair');closeModal();aviso('Você saiu do amigo secreto.');carregar();}catch(e){aviso(e.message);}};});
   on('as-abrir',()=>{aberto=true;desenha();});on('as-fechar',()=>{aberto=false;desenha();});
   on('as-enviei',async()=>{try{await CONTA.rpc('amigo_enviei',{p_ok:!A.eu.enviou});A.eu.enviou=!A.eu.enviou;aviso(A.eu.enviou?'Marcado como enviado.':'Desmarcado.');desenha();}catch(e){aviso(e.message);}});
  }
  function form(atual){
-  const e=(atual&&atual.endereco)||{},ge=CONTA.eu,nomeP=(atual&&atual.personagem)||(ge&&ge.aventureiro&&ge.aventureiro.nome)||'';
-  const F=(k,l,ph,cls,extra='')=>`<label class="fld${cls?' '+cls:''}"><span>${l}</span><input type="text" id="fi-${k}" value="${esc(e[k]||'')}" placeholder="${ph}" ${extra}></label>`;
+  const ge=CONTA.eu,nomeP=(atual&&atual.personagem)||(ge&&ge.aventureiro&&ge.aventureiro.nome)||'';
   modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Inscrição no amigo secreto"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
    <div class="kicker">${esc(A.nome)}</div><h3>${atual?'Editar inscrição':'Inscrição'}</h3>
-   <p style="color:var(--muted);margin:4px 0 16px;line-height:1.6">Seu endereço só aparece para quem te tirar e para os admins do evento.</p>
+   <p style="color:var(--muted);margin:4px 0 16px;line-height:1.6">O presente é um item do jogo, entregue no servidor. Não precisa de endereço.</p>
    <form class="fgrid" id="fi">
     <label class="fld full"><span>Seu personagem</span><input type="text" id="fi-personagem" maxlength="40" required value="${esc(nomeP)}" placeholder="O nome que vai aparecer para quem te tirar"></label>
-    ${F('nome','Nome completo (destinatário)','Como deve ir no pacote','full','required maxlength="80"')}
-    ${F('cep','CEP','00000-000','','required inputmode="numeric" maxlength="9"')}
-    ${F('fone','Telefone (opcional)','Para a transportadora, se precisar','','maxlength="20"')}
-    ${F('rua','Rua / Avenida','','full','required maxlength="120"')}
-    ${F('num','Número','','','required maxlength="10"')}
-    ${F('comp','Complemento (opcional)','Apto, bloco...','','maxlength="60"')}
-    ${F('bairro','Bairro','','','required maxlength="60"')}
-    ${F('cidade','Cidade','','','required maxlength="60"')}
-    ${F('uf','Estado (UF)','SP','','required maxlength="2" style="text-transform:uppercase"')}
-    <label class="fld full"><span>Dica de presente (opcional)</span><textarea id="fi-dica" rows="2" maxlength="200" placeholder="Ex.: camiseta G, gosto de canecas, nada de doce...">${esc((atual&&atual.dica)||'')}</textarea><small>Aparece para quem te tirar.</small></label>
-    <label class="chk full"><input type="checkbox" id="fi-ok" ${atual?'checked':''} required><span>Vou comprar e enviar um presente de até <b>${brl(A.valor)}</b> para quem eu tirar, até ${dia(A.enviar_ate)}.</span></label>
+    <label class="fld full"><span>Dica de presente (opcional)</span><textarea id="fi-dica" rows="2" maxlength="200" placeholder="Ex.: comida de Mistlands, algum troféu, material para construir...">${esc((atual&&atual.dica)||'')}</textarea><small>Aparece só para quem te tirar.</small></label>
+    <label class="chk full"><input type="checkbox" id="fi-ok" ${atual?'checked':''} required><span>Vou entregar um item do jogo para quem eu tirar até ${dia(A.enviar_ate)}. <b>${esc(A.presente)}</b></span></label>
     <div class="full"><button class="gold-btn" type="submit">${atual?'SALVAR':'CONFIRMAR INSCRIÇÃO'}</button><p class="fmsg err" id="fi-m"></p></div>
    </form></div></div>`;
   modal.hidden=false;
-  const $f=k=>modal.querySelector('#fi-'+k),cep=$f('cep');
-  cep.oninput=async()=>{const v=cep.value.replace(/\D/g,'').slice(0,8);cep.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
-   if(v.length===8){try{const r=await fetch(`https://viacep.com.br/ws/${v}/json/`);const j=await r.json();if(!j.erro){if(j.logradouro)$f('rua').value=j.logradouro;if(j.bairro)$f('bairro').value=j.bairro;$f('cidade').value=j.localidade||'';$f('uf').value=j.uf||'';$f('num').focus();}}catch(_){}}};
-  modal.querySelector('#fi').onsubmit=async ev=>{ev.preventDefault();const g=k=>$f(k).value.trim(),msg=modal.querySelector('#fi-m');
-   if(g('cep').replace(/\D/g,'').length!==8){msg.textContent='CEP precisa ter 8 números.';return;}
+  modal.querySelector('#fi').onsubmit=async ev=>{ev.preventDefault();const g=k=>modal.querySelector('#fi-'+k).value.trim(),msg=modal.querySelector('#fi-m');
    const btn=ev.submitter||modal.querySelector('#fi button[type=submit]');btn.disabled=true;
-   try{await CONTA.rpc('amigo_inscrever',{p:{personagem:g('personagem'),dica:g('dica'),endereco:{nome:g('nome'),cep:g('cep'),rua:g('rua'),num:g('num'),comp:g('comp'),bairro:g('bairro'),cidade:g('cidade'),uf:g('uf').toUpperCase(),fone:g('fone')}}});
+   try{await CONTA.rpc('amigo_inscrever',{p:{personagem:g('personagem'),dica:g('dica')}});
     closeModal();aviso(atual?'Inscrição atualizada.':'Inscrição confirmada! Agora é esperar o sorteio.');carregar();}
    catch(e){msg.textContent=e.message;btn.disabled=false;}};
  }
@@ -2423,29 +2410,29 @@ const CONTEUDO={
   try{D=await CONTA.rpc('amigo_admin');}catch(e){el.innerHTML=`<p class="fmsg err">${esc(e.message)}</p>`;return;}
   const c=D.config,L=D.inscritos,sort=!!c.sorteado_em,env=L.filter(x=>x.enviou).length;
   el.innerHTML=`<div class="as-adm"><p class="md-help">A página do evento ainda está fora do menu: só abre pelo link <a href="#eventos" style="color:var(--gold)">pandherya.com.br/#eventos</a>.</p>
-   <div class="stats"><div><b>${L.length}</b><small>Inscritos</small></div><div><b>${brl(c.valor)}</b><small>Presente</small></div><div><b>${sort?'Feito':'Pendente'}</b><small>Sorteio</small></div><div><b>${sort?env+'/'+L.length:'–'}</b><small>Enviaram</small></div></div>
+   <div class="stats"><div><b>${L.length}</b><small>Inscritos</small></div><div><b style="font-size:15px;line-height:1.3">Item do jogo</b><small>Presente</small></div><div><b>${sort?'Feito':'Pendente'}</b><small>Sorteio</small></div><div><b>${sort?env+'/'+L.length:'–'}</b><small>Entregaram</small></div></div>
    <div class="box" style="margin-bottom:16px"><h4>Configuração</h4><div class="fgrid">
     <label class="fld full"><span>Nome do evento</span><input type="text" id="aa-n" maxlength="60" value="${esc(c.nome)}"></label>
-    <label class="fld"><span>Valor do presente (R$)</span><input type="text" inputmode="numeric" id="aa-v" value="${c.valor}"${sort?' disabled':''}></label>
+    <label class="fld"><span>Regra do presente</span><input type="text" id="aa-v" maxlength="120" value="${esc(c.presente)}"></label>
     <label class="fld"><span>Inscrições até</span><input type="date" id="aa-i" value="${c.inscricoes_ate}"${sort?' disabled':''}></label>
     <label class="fld"><span>Data do sorteio</span><input type="date" id="aa-s" value="${c.sorteio_em}"${sort?' disabled':''}></label>
-    <label class="fld"><span>Enviar até</span><input type="date" id="aa-e" value="${c.enviar_ate}"></label>
+    <label class="fld"><span>Entregar até</span><input type="date" id="aa-e" value="${c.enviar_ate}"></label>
     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="tbtn" id="aa-save">Salvar</button><span style="flex:1"></span>
      ${sort?`<span style="color:var(--muted);font-size:12px">Sorteio feito em ${new Date(c.sorteado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span><button class="tbtn" id="aa-undo" style="color:#e07a7a">Desfazer sorteio</button>`:`<button class="gold-btn" id="aa-sort"${L.length<3?' disabled title="Precisa de pelo menos 3 inscritos"':''}>REALIZAR SORTEIO</button>`}</div></div></div>
-   <div class="box"><h4>Inscritos</h4><p class="md-help" style="margin-top:-6px">Os admins veem os endereços para resolver problema de entrega, mas <b>não veem quem tirou quem</b>. Só o próprio jogador vê o par dele.</p>
-    <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>Personagem</th><th>Destinatário e endereço</th><th>Dica</th><th>${sort?'Presente':'Situação'}</th><th></th></tr></thead><tbody>
-    ${L.map(p=>{const e=p.endereco;return `<tr><td><b>${esc(p.personagem)}</b>${p.usuario?`<br><small>@${esc(p.usuario)}</small>`:''}</td><td style="font-size:12.5px;line-height:1.5">${esc(e.nome)}<br><small>${esc(e.rua)}, ${esc(e.num)}${e.comp?' – '+esc(e.comp):''} · ${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)} · CEP ${esc(e.cep)}${e.fone?' · '+esc(e.fone):''}</small></td>
-     <td style="font-size:12.5px;max-width:220px">${p.dica?esc(p.dica):'<small>–</small>'}</td><td>${sort?(p.enviou?'<span class="pill g">Enviou</span>':'<span class="pill y">Ainda não</span>'):'<span class="pill g">Inscrito</span>'}</td>
-     <td style="text-align:right">${sort?'':`<button class="tbtn" data-rm="${p.user_id}">Remover</button>`}</td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--faint)">Ninguém inscrito ainda.</td></tr>'}
+   <div class="box"><h4>Inscritos</h4><p class="md-help" style="margin-top:-6px">Os admins <b>não veem quem tirou quem</b>. Só o próprio jogador vê o par dele.</p>
+    <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>Personagem</th><th>Dica</th><th>${sort?'Presente':'Situação'}</th><th></th></tr></thead><tbody>
+    ${L.map(p=>{return `<tr><td><b>${esc(p.personagem)}</b>${p.usuario?`<br><small>@${esc(p.usuario)}</small>`:''}</td>
+     <td style="font-size:12.5px;max-width:320px">${p.dica?esc(p.dica):'<small>–</small>'}</td><td>${sort?(p.enviou?'<span class="pill g">Entregou</span>':'<span class="pill y">Ainda não</span>'):'<span class="pill g">Inscrito</span>'}</td>
+     <td style="text-align:right">${sort?'':`<button class="tbtn" data-rm="${p.user_id}">Remover</button>`}</td></tr>`;}).join('')||'<tr><td colspan="4" style="color:var(--faint)">Ninguém inscrito ainda.</td></tr>'}
     </tbody></table></div></div><p class="fmsg err" id="aa-m"></p></div>`;
   const msg=el.querySelector('#aa-m'),q=x=>el.querySelector(x);
   const confirma=(tit,txt,bt,f)=>{modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="${esc(tit)}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Amigo secreto</div><h3>${tit}</h3><p style="color:var(--muted);line-height:1.6">${txt}</p>
     <p style="display:flex;gap:10px"><button class="gold-btn" id="cf-ok">${bt}</button><button class="tbtn" id="cf-c">Cancelar</button></p><p class="fmsg err" id="cf-m"></p></div></div>`;modal.hidden=false;
     modal.querySelector('#cf-c').onclick=closeModal;modal.querySelector('#cf-ok').onclick=async ev=>{ev.target.disabled=true;try{await f();closeModal();admin(el);}catch(e){modal.querySelector('#cf-m').textContent=e.message;ev.target.disabled=false;}};};
-  q('#aa-save').onclick=async()=>{try{await CONTA.rpc('amigo_configurar',{p:{nome:q('#aa-n').value,valor:q('#aa-v').value,inscricoes_ate:q('#aa-i').value,sorteio_em:q('#aa-s').value,enviar_ate:q('#aa-e').value}});aviso('Configuração salva.');admin(el);A=null;}catch(e){msg.textContent=e.message;}};
+  q('#aa-save').onclick=async()=>{try{await CONTA.rpc('amigo_configurar',{p:{nome:q('#aa-n').value,presente:q('#aa-v').value,inscricoes_ate:q('#aa-i').value,sorteio_em:q('#aa-s').value,enviar_ate:q('#aa-e').value}});aviso('Configuração salva.');admin(el);A=null;}catch(e){msg.textContent=e.message;}};
   const so=q('#aa-sort');if(so)so.onclick=()=>confirma('Realizar o sorteio?',`Sorteio entre os ${L.length} inscritos. Depois disso ninguém entra nem sai, e cada um já vê quem tirou na página do evento.`,'SORTEAR',async()=>{await CONTA.rpc('amigo_sortear');aviso('Sorteio feito!');A=null;});
   const un=q('#aa-undo');if(un)un.onclick=()=>confirma('Desfazer o sorteio?','Os pares somem, as marcações de “enviei” também, e as inscrições reabrem. Quem já viu quem tirou vai tirar outra pessoa no próximo sorteio.','DESFAZER',async()=>{await CONTA.rpc('amigo_desfazer');aviso('Sorteio desfeito.');A=null;});
-  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=L.find(x=>x.user_id===b.dataset.rm);confirma(`Remover ${esc(p.personagem)}?`,'A inscrição e o endereço dele são apagados.','REMOVER',async()=>{await CONTA.rpc('amigo_remover',{p_user:p.user_id});A=null;});});
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=L.find(x=>x.user_id===b.dataset.rm);confirma(`Remover ${esc(p.personagem)}?`,'A inscrição dele é apagada.','REMOVER',async()=>{await CONTA.rpc('amigo_remover',{p_user:p.user_id});A=null;});});
  }
  window.EVENTOS={admin};
 }
