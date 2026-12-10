@@ -321,7 +321,7 @@ footer .flk:not([href]){cursor:default}
 .fld>span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .fld>span b{color:var(--gold);font-weight:400}
 .fld small{color:var(--faint);font-size:11px;line-height:1.4}
-.fld input[type=text],.fld input[type=email],.fld input[type=password],.fld select,.fld textarea{width:100%;padding:10px 12px;background:#0a0e1a;border:1px solid var(--line);border-radius:6px;outline:none;resize:vertical;font:inherit;color:inherit}
+.fld input[type=text],.fld input[type=email],.fld input[type=password],.fld input[type=date],.fld select,.fld textarea{width:100%;padding:10px 12px;background:#0a0e1a;border:1px solid var(--line);border-radius:6px;outline:none;resize:vertical;font:inherit;color:inherit}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold-dim)}
 .fld input[type=file]{font-size:12px;color:var(--muted)}
 .fld .prev{max-width:160px;max-height:160px;border-radius:6px;border:1px solid var(--line);object-fit:cover}
@@ -666,6 +666,154 @@ output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidd
 @media (max-width:900px){.g-tiers{grid-template-columns:repeat(5,minmax(0,1fr))}.g-conta{margin-left:0;text-align:left}}
 @media (max-width:520px){.g-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.g-crest{width:56px}}
 @media (prefers-reduced-motion:reduce){.g-card{transform:none;transition:none}}
+/* ---------- Eventos (#eventos) e Modelos da Guilda ---------- */
+/* --- eventos: lista --- */
+.ev-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:34px}
+.ev-card{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.ev-card:hover{transform:translateY(-3px);border-color:var(--gold-dim)}
+.ev-art{position:relative;height:150px;background:#000;overflow:hidden}
+.ev-art img{width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.ev-art .ev-ico{position:absolute;inset:0;display:grid;place-items:center;font-size:54px}
+.ev-art .chip{position:absolute;left:12px;top:12px;font-size:10px;letter-spacing:.16em;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--gold-dim);color:var(--gold)}
+.ev-art .chip.live{color:#7fe0a0;border-color:#2f6b45}
+.ev-art .chip.live::before{content:"● "}
+.ev-body{padding:14px 16px 16px;display:grid;gap:6px}
+.ev-body h4{margin:0;font-family:var(--display);font-weight:500;color:var(--gold);font-size:19px}
+.ev-body p{margin:0;color:var(--muted);line-height:1.55;font-size:13px}
+.ev-body em{font-style:normal;color:var(--gold);font-size:11px;letter-spacing:.2em;margin-top:6px}
+.ev-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ev-meta span{font-size:11px;color:var(--text);background:#151a2a;border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+.ev-sec{margin-bottom:38px;scroll-margin-top:20px}
+.ev-sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+.ev-sh h3{margin:0;font-family:var(--display);font-weight:500;color:var(--gold);font-size:24px}
+.ev-sh span{color:var(--muted);font-size:13px}
+
+/* --- amigo secreto --- */
+.as-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+@media(max-width:900px){.as-grid{grid-template-columns:1fr}}
+.as-price{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--gold-dim);border-radius:10px;background:linear-gradient(#18140c,#100d08);margin-bottom:16px}
+.as-price b{font-family:var(--display);font-size:38px;color:var(--gold-lt);font-weight:600;line-height:1}
+.as-price b small{font-size:16px;margin-right:4px;color:var(--gold)}
+.as-price p{margin:0;color:#cfcabd;line-height:1.5;font-size:13px}
+.as-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.as-steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;counter-increment:s}
+.as-steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:1px solid var(--gold-dim);color:var(--gold);display:grid;place-items:center;font-family:var(--display);font-size:14px}
+.as-steps b{display:block;color:var(--text);font-weight:600;margin-bottom:2px}
+.as-steps span{color:var(--muted);line-height:1.5;font-size:13px}
+.as-dates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.as-dates div{background:#0a0e1a;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.as-dates small{display:block;font-size:9.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.as-dates b{font-family:var(--display);color:var(--gold-lt);font-weight:500;font-size:15px}
+.as-dates div.on{border-color:var(--gold-dim);background:var(--gold-bg)}
+.as-me{display:grid;gap:12px}
+.as-state{border-radius:10px;padding:18px;border:1px solid var(--line);background:#0a0e1a}
+.as-state.ok{border-color:#2f6b45;background:#0c1712}
+.as-state.ok h5{color:#7fe0a0}
+.as-state h5{margin:0 0 6px;font-family:var(--display);font-weight:500;font-size:18px;color:var(--gold)}
+.as-state p{margin:0 0 12px;color:var(--muted);line-height:1.55}
+.as-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.as-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.as-ppl span{display:inline-flex;align-items:center;gap:6px;background:#151a2a;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;font-size:12px}
+.as-ppl span i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:600;color:#1a1308;background:var(--gold)}
+.as-ppl span.me{border-color:var(--gold-dim);color:var(--gold)}
+
+/* envelope do sorteio */
+.as-env{position:relative;border-radius:12px;padding:26px 22px;text-align:center;border:1px solid var(--gold-dim);background:radial-gradient(ellipse at 50% 0%,#2a2110,#0b0f1c 70%);overflow:hidden}
+.as-env .kicker{color:var(--gold)}
+.as-env .seal{width:92px;height:92px;margin:18px auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d65a4a,#8f2a1f);box-shadow:0 6px 24px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18);font-family:var(--display);font-size:38px;color:#f3d3c8;cursor:pointer;border:0;transition:transform .3s}
+.as-env .seal:hover{transform:scale(1.06) rotate(-4deg)}
+.as-env h5{margin:0;font-family:var(--display);font-weight:500;font-size:16px;color:#cfcabd;letter-spacing:.06em}
+.as-env .nm{font-family:var(--display);font-size:clamp(34px,5vw,48px);color:var(--gold-lt);margin:6px 0 2px;font-weight:600;text-shadow:0 2px 18px rgba(210,165,84,.35)}
+.as-env .reveal{animation:asIn .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes asIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.as-addr{margin:16px auto 0;max-width:420px;text-align:left;background:#0a0e1a;border:1px solid var(--line);border-radius:8px;padding:14px 16px;line-height:1.6}
+.as-addr small{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.as-addr .dica{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:#cfcabd}
+.as-lock{font-size:11.5px;color:var(--faint);margin-top:12px}
+
+/* pacote de itens explicado */
+.pk-how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:900px){.pk-how{grid-template-columns:1fr 1fr}}
+.pk-how div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.pk-how b{display:block;font-family:var(--display);color:var(--gold);font-weight:500;font-size:15px;margin:6px 0 4px}
+.pk-how span{color:var(--muted);font-size:12.5px;line-height:1.5}
+.pk-how i{font-style:normal;font-size:22px}
+.pk-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.pk-it{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pk-it img{width:56px;height:56px;object-fit:contain;background:#0a0e1a;border-radius:6px;border:1px solid var(--line2)}
+.pk-it b{display:block;color:var(--text);font-size:13.5px}
+.pk-it small{color:var(--muted);font-size:12px;line-height:1.45}
+.pk-it em{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.pk-faq details{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:8px}
+.pk-faq summary{cursor:pointer;padding:12px 14px;color:var(--text)}
+.pk-faq p{margin:0;padding:0 14px 14px;color:var(--muted);line-height:1.6}
+.rasc{border:1px dashed var(--gold-dim);border-radius:8px;padding:8px 12px;color:var(--gold);font-size:12px;margin-bottom:14px;background:rgba(210,165,84,.05)}
+
+/* yule */
+.yu-hero{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.yu-hero{grid-template-columns:1fr}}
+.yu-count{display:flex;gap:10px;margin:12px 0 14px}
+.yu-count div{flex:1;text-align:center;background:#0a1420;border:1px solid #23405a;border-radius:8px;padding:10px 4px}
+.yu-count b{display:block;font-family:var(--display);font-size:28px;color:#bfe3ff;font-weight:500}
+.yu-count small{font-size:9.5px;letter-spacing:.2em;color:#7ea6c4;text-transform:uppercase}
+.yu-noites{display:flex;gap:4px;margin:6px 0 0}
+.yu-noites i{flex:1;height:8px;border-radius:3px;background:#1a2636}
+.yu-noites i.on{background:linear-gradient(90deg,#7fc9ff,#e0703a)}
+.yu-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.yu-list li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;color:var(--muted);line-height:1.5;font-size:13px}
+.yu-list li b{color:var(--text);display:block}
+.yu-list li i{font-style:normal;font-size:18px;text-align:center}
+
+/* perfil: botão eventos */
+.mp-evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:6px}
+.mp-ev{display:flex;gap:12px;align-items:center;background:#0a0e1a;border:1px solid var(--line);border-radius:8px;padding:12px;color:inherit;text-decoration:none}
+.mp-ev:hover{border-color:var(--gold-dim)}
+.mp-ev i{font-style:normal;font-size:24px}
+.mp-ev b{display:block;color:var(--text);font-size:13.5px}
+.mp-ev small{color:var(--muted);font-size:12px}
+.mp-ev small.ok{color:#7fe0a0}
+
+/* central: modelos */
+.md-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;padding:8px 2px}
+.md-card{cursor:default!important;--r:0deg}
+.md-card .md-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.md-card .md-num div{background:rgba(43,31,19,.08);border:1px solid rgba(43,31,19,.18);border-radius:4px;padding:6px 4px;text-align:center}
+.md-card .md-num b{display:block;font-family:var(--display);font-size:20px;line-height:1.1;color:#2b1f13}
+.md-card .md-num small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#6b5634}
+.md-card .md-num div.hon b{color:#6a4f12}
+.md-card .md-acts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px dashed rgba(43,31,19,.3);padding-top:10px;margin-top:2px}
+.md-card .md-acts{position:relative;z-index:2}
+.md-card .md-acts button{border-radius:4px;padding:7px 10px;font:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer;border:1px solid rgba(43,31,19,.35);background:transparent;color:#2b1f13}
+.md-card .md-acts button.pub{background:#4d7a3a;border-color:#3b6129;color:#fff;flex:1}
+.md-card .md-acts button.del{color:#8f3424;border-color:rgba(143,52,36,.4)}
+.md-card .md-last{font-size:11.5px;color:#6b5634}
+.md-card .md-tag{position:absolute;top:-9px;right:12px;font-size:9.5px;letter-spacing:.18em;background:#2b1f13;color:#e6d7b5;padding:3px 8px;border-radius:3px}
+.md-help{color:var(--muted);margin:0 0 14px;line-height:1.6;font-size:13px}
+.g-card .g-from{font-size:10.5px;color:#6b5634;letter-spacing:.06em}
+.as-adm .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.as-adm .stats div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.as-adm .stats b{display:block;font-family:var(--display);font-size:24px;color:var(--gold-lt);font-weight:500}
+.as-adm .stats small{font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.as-adm table td small{color:var(--faint)}
+.pill{display:inline-block;font-size:10px;letter-spacing:.12em;padding:2px 8px;border-radius:4px;text-transform:uppercase}
+.pill.g{background:#173022;color:#7fe0a0}.pill.y{background:#2a2110;color:var(--gold)}.pill.r{background:#2a1214;color:#e07a7a}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.5;color:var(--text);font-size:13px}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
+.ev-meta span.ok{color:#7fe0a0;border-color:#2f6b45}
+.md-itens{font-size:12px;color:#5a4527}
+.md-help b{color:var(--text)}
+.as-state p b{color:var(--text)}
+.pk-how i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold-dim);color:var(--gold);font-family:var(--display);font-size:14px}
+.yu-box{background:linear-gradient(#0d1726,#0b0f1c)}
+.yu-box .kicker{color:#7ea6c4}
+.yu-noite{font-family:var(--display);font-size:22px;color:#bfe3ff;margin:10px 0}
+.as-lock b{color:var(--gold)}
+.md-card{cursor:default}
+.md-board{align-items:start}
+.g-esp .md-tag{display:none}
+.fld input[type=date]{color-scheme:dark}
+.fld input:disabled{opacity:.55}
+
 </style>
 </head>
 <body>
@@ -810,7 +958,8 @@ const I={
  crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
- list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 12.6l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/>'
 };
 const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 /* títulos da Guilda: cor por raridade, como cargo no Discord */
@@ -1671,6 +1820,95 @@ const GUILDA=(()=>{
    catch(e){modal.querySelector('#gf-m').textContent=e.message;btn.disabled=false;}};
  }
 
+ /* ---------- modelos de missão (Central › Guilda › Modelos) ----------
+    Missões pré-definidas que o Mestre disponibiliza quantas vezes quiser. Cada "Disponibilizar" publica
+    contratos novos iguais ao modelo (guilda_modelo_disponibilizar), ligados a ele por modelo_id para a contagem. */
+ let MODELOS=null;
+ async function carregarModelos(){try{MODELOS=await CONTA.rpc('guilda_modelos_lista')||[];}catch(e){toast(e.message);MODELOS=[];}}
+ const durTxt2=h=>{h=+h||0;if(!h)return 'Sem prazo';const d=Math.floor(h/24),r=h%24;return `${d?d+'d':''}${d&&r?' ':''}${r?r+'h':''}`;};
+ function modeloCard(m){
+  const d=m.dados||{},t=T(d.rank||'E'),it=(d.itens||[]).filter(x=>x.nome),esp=!!ESP[d.especial],urg=!!d.urgente;
+  const c={id:'m'+m.id,especial:d.especial};
+  return espWrap(c,`<div class="g-card md-card${urg?' is-urg':''}" style="--r:0deg"><span class="md-tag">MODELO</span>
+   <!--flags-->${esp?`<span class="g-esp-fita">${ESP[d.especial].n.toUpperCase()}</span>`:urg?'<span class="g-urg-fita">URGENTE</span>':''}
+   <div class="g-hd"><img src="${EMB(t.k)}" alt="Rank ${t.k}"><div><div class="g-no">Rank ${t.k} · ${t.n}</div><h3>${esc(d.titulo||'')}</h3></div></div>
+   <div class="g-tags">${espTag(c)}${d.bioma?`<span class="g-tag">${esc(d.bioma)}</span>`:''}${d.tipo?`<span class="g-tag">${esc(d.tipo)}</span>`:''}<span class="g-tag">${durTxt2(d.prazo_horas)}</span><span class="g-tag">${d.vagas??3} vaga${(d.vagas??3)===1?'':'s'}</span></div>
+   ${it.length?`<div class="md-itens">${it.map(x=>`${x.qtd}× ${esc(x.nome)}`).join(' · ')}</div>`:''}
+   <div class="md-num"><div><b>${m.enviadas}</b><small>Enviadas</small></div><div class="hon"><b>${m.concluidas}</b><small>Concluídas</small></div><div><b>${m.no_mural}</b><small>No mural</small></div></div>
+   <div class="md-last">${m.ultima_em?`Última vez disponibilizada em ${new Date(m.ultima_em).toLocaleDateString('pt-BR')}`:'Ainda não foi disponibilizada'}${m.fracassadas?` · ${m.fracassadas} fracassada${m.fracassadas>1?'s':''}`:''}</div>
+   <div class="g-ft"><span class="rw">${esc(d.recompensa||'Recompensa a combinar')}</span><span class="pts">+${pts({rank:d.rank||'E',pontos_extra:+d.pontos_extra||0})} pts</span></div>
+   <div class="md-acts"><button type="button" class="pub" data-mpub="${m.id}">DISPONIBILIZAR</button><button type="button" data-med="${m.id}">Editar</button><button type="button" class="del" data-mdel="${m.id}">Excluir</button></div>${espRunas(c)}</div>`,'0deg');
+ }
+ async function drawModelos(el,recarregar){
+  if(recarregar||!MODELOS){el.innerHTML='<p class="fmsg">Carregando...</p>';await carregarModelos();}
+  if(!CENTRAL||CENTRAL.aba!=='g-modelos'||!document.body.contains(el))return;
+  const env=MODELOS.reduce((a,m)=>a+m.enviadas,0),con=MODELOS.reduce((a,m)=>a+m.concluidas,0);
+  el.innerHTML=`<div class="g-bar" style="margin-bottom:10px"><button class="gold-btn" id="md-novo">CRIAR MODELO</button><span class="g-sp"></span><span style="color:var(--muted);font-size:12px">${MODELOS.length} modelo${MODELOS.length===1?'':'s'} · ${env} contrato${env===1?'':'s'} enviado${env===1?'':'s'} · ${con} concluído${con===1?'':'s'}</span></div>
+   <p class="md-help">Missões que se repetem. <b>Disponibilizar</b> publica um contrato novo no mural, igual ao modelo, e o modelo continua aqui para usar de novo. Editar ou excluir um modelo não mexe nos contratos que já saíram dele.</p>
+   <div class="md-board">${MODELOS.length?MODELOS.map(modeloCard).join(''):'<div class="empty"><h4>Nenhum modelo ainda</h4><p>Crie o primeiro com as missões que você repete sempre.</p></div>'}</div>`;
+  el.querySelector('#md-novo').onclick=()=>abrirModeloForm(null,el);
+  const M=id=>MODELOS.find(m=>m.id===+id);
+  el.querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>abrirModeloForm(M(b.dataset.med),el));
+  el.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{const m=M(b.dataset.mdel);
+   modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Excluir modelo"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Excluir modelo</div><h3>${esc(m.dados.titulo)}</h3>
+    <p style="color:var(--muted);line-height:1.6">O modelo some desta aba. ${m.enviadas?`Os ${m.enviadas} contratos que saíram dele continuam no mural e no histórico normalmente.`:'Ele nunca foi disponibilizado.'}</p>
+    <p style="display:flex;gap:10px"><button class="gold-btn" id="md-x" style="color:#e07a7a;border-color:#6b2a2a;background:#1d0f10">EXCLUIR MODELO</button><button class="tbtn" id="md-c">Cancelar</button></p><p class="fmsg err" id="md-m"></p></div></div>`;modal.hidden=false;
+   modal.querySelector('#md-c').onclick=closeModal;
+   modal.querySelector('#md-x').onclick=async e=>{e.target.disabled=true;try{await CONTA.rpc('guilda_modelo_excluir',{p_id:m.id});closeModal();toast('Modelo excluído.');drawModelos(el,true);}catch(er){modal.querySelector('#md-m').textContent=er.message;e.target.disabled=false;}};});
+  el.querySelectorAll('[data-mpub]').forEach(b=>b.onclick=()=>disponibilizar(M(b.dataset.mpub),el));
+ }
+ function disponibilizar(m,el){
+  const d=m.dados;
+  modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Disponibilizar modelo"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Disponibilizar modelo</div><h3>${esc(d.titulo)}</h3>
+   <p style="color:var(--muted);line-height:1.6">Vai para o mural como <b style="color:var(--text)">Aberto</b>, com ${d.vagas??3} vaga${(d.vagas??3)===1?'':'s'}${d.prazo_horas?` e prazo de ${durTxt2(d.prazo_horas)}${d.urgente?', contando a partir da publicação (urgente)':' depois de aceito'}`:''}.</p>
+   <div class="fgrid"><label class="fld"><span>Quantos contratos iguais</span><input type="text" inputmode="numeric" id="md-q" value="1"></label><div class="fld"><span>&nbsp;</span><small>Ex.: 3 publica três contratos separados, cada um com o seu grupo e a sua recompensa. Máximo 10.</small></div></div>
+   <p style="display:flex;gap:10px;margin-top:16px"><button class="gold-btn" id="md-ok">PUBLICAR NO MURAL</button><button class="tbtn" id="md-c">Cancelar</button></p><p class="fmsg err" id="md-m"></p></div></div>`;modal.hidden=false;
+  modal.querySelector('#md-c').onclick=closeModal;
+  modal.querySelector('#md-ok').onclick=async e=>{const q=Math.max(1,Math.min(10,parseInt(modal.querySelector('#md-q').value)||1));e.target.disabled=true;
+   try{const ids=await CONTA.rpc('guilda_modelo_disponibilizar',{p_id:m.id,p_qtd:q})||[];closeModal();await load();
+    toast(ids.length>1?`${ids.length} contratos publicados no mural (nº ${ids.join(', ')}). O modelo continua aqui.`:`Contrato nº ${ids[0]} publicado no mural. O modelo continua aqui.`);drawModelos(el,true);}
+   catch(er){modal.querySelector('#md-m').textContent=er.message;e.target.disabled=false;}};
+ }
+ function abrirModeloForm(m,el){
+  const ed=!!m,c=(m&&m.dados)||{};
+  const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+  modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="${ed?'Editar modelo':'Novo modelo'}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
+   <div class="kicker">Mestre da Guilda · Modelos</div><h3>${ed?'Editar modelo':'Novo modelo'}</h3><p style="color:var(--muted);margin:4px 0 16px">Os mesmos campos de um contrato. Fica guardado aqui e só vai para o mural quando você clicar em Disponibilizar.</p>
+   <form class="fgrid" id="gf">
+    <label class="fld full"><span>Título</span><input type="text" id="gf-t" maxlength="120" required value="${esc(c.titulo||'')}" placeholder="Ex.: Lenha para a Taverna"></label>
+    <label class="fld"><span>Tipo</span><select id="gf-tipo"><option value="">–</option>${opt(TIPOS.map(x=>[x,x]),c.tipo)}</select></label>
+    <label class="fld"><span>Bioma</span><select id="gf-b"><option value="">–</option>${opt(BIOMAS.map(x=>[x,x]),c.bioma)}</select></label>
+    <label class="fld"><span>Rank do contrato</span><select id="gf-r">${opt(Object.keys(VAL).map(k=>[k,`${k} · +${VAL[k]*6} pts`]),c.rank||'E')}</select></label>
+    <label class="fld"><span>Pontos extras (além do rank)</span><input type="text" inputmode="numeric" id="gf-px" value="${c.pontos_extra||0}"></label>
+    <label class="fld"><span>Missão especial</span><select id="gf-esp"><option value="">Não (contrato comum)</option>${opt(Object.entries(ESP).map(([k,e])=>[k,`${e.n} · ${k==='arcana'?'aura violeta':k==='lendaria'?'aura dourada':k==='jol'?'aura de gelo e brasa (Yule)':'aura de fogo'}`]),c.especial||'')}</select></label>
+    <label class="fld"><span>Classe recomendada</span><select id="gf-rec">${opt(TIERS.slice(0,8).map(t=>[t.k,`${t.n} (${t.k})`]),c.classe_rec||'E')}</select></label>
+    <label class="fld"><span>Recompensa</span><input type="text" id="gf-rw" maxlength="120" value="${esc(c.recompensa||'')}" placeholder="Ex.: 250 gold + comida"></label>
+    <label class="fld"><span>Vagas de aventureiros (0 = fechado, só você coloca)</span><input type="text" inputmode="numeric" id="gf-v" value="${c.vagas??3}"></label>
+    <label class="fld full" style="display:flex;flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="gf-urg"${c.urgente?' checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:#c0392b"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)"><b style="color:#e0705c">Missão urgente</b><br><small style="color:var(--muted)">Cada contrato que sair deste modelo começa o relógio na hora em que for publicado. Precisa de prazo.</small></span></label>
+    <div class="fld full"><span>Prazo (comum: conta a partir de quando alguém aceita · urgente: conta desde a publicação)</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="text" inputmode="numeric" id="gf-pd" value="${ed?Math.floor((c.prazo_horas||0)/24):3}" style="width:80px" aria-label="Dias de prazo"> dias <input type="text" inputmode="numeric" id="gf-ph" value="${ed?(c.prazo_horas||0)%24:0}" style="width:80px" aria-label="Horas de prazo"> horas</div><small>Deixe 0 e 0 para não ter prazo.</small></div>
+    <div class="fld full"><span>Itens a entregar (opcional)</span><div id="gf-itens"></div><div><button type="button" class="tbtn" id="gf-add">Adicionar item</button></div></div>
+    <label class="fld full"><span>Descrição</span><textarea id="gf-d" rows="3" maxlength="3000" placeholder="O que o aventureiro precisa saber">${esc(c.descricao||'')}</textarea></label>
+    <div class="full"><button class="gold-btn" type="submit">${ed?'SALVAR MODELO':'CRIAR MODELO'}</button>${ed?'':' <button class="tbtn" type="button" id="gf-pub" style="margin-left:6px">Criar e já disponibilizar</button>'}<p class="fmsg err" id="gf-m"></p></div>
+   </form></div></div>`;
+  modal.hidden=false;
+  const box=modal.querySelector('#gf-itens');
+  const add=(x={})=>{const d=document.createElement('div');d.className='g-irow';d.innerHTML=`<input type="text" maxlength="80" placeholder="Item" aria-label="Nome do item" value="${esc(x.nome||'')}"><input type="number" min="1" placeholder="Qtd." aria-label="Quantidade" value="${x.qtd||''}">`;box.appendChild(d);};
+  ((c.itens||[]).length?c.itens:[{}]).forEach(x=>add(x));modal.querySelector('#gf-add').onclick=()=>add();
+  const salvar=async(pub,btn)=>{const v=q=>modal.querySelector(q).value.trim();
+   const p={titulo:v('#gf-t'),tipo:v('#gf-tipo'),bioma:v('#gf-b'),rank:v('#gf-r'),classe_rec:v('#gf-rec'),recompensa:v('#gf-rw'),vagas:(n=>isNaN(n)?3:Math.max(0,Math.min(30,n)))(parseInt(v('#gf-v'))),descricao:v('#gf-d'),
+    prazo_horas:Math.min(2160,Math.max(0,(parseInt(v('#gf-pd'))||0)*24+(parseInt(v('#gf-ph'))||0))),pontos_extra:Math.max(0,parseInt(v('#gf-px'))||0),especial:v('#gf-esp'),urgente:modal.querySelector('#gf-urg').checked,
+    itens:[...box.children].map(r=>({nome:r.children[0].value.trim(),qtd:+r.children[1].value||0})).filter(x=>x.nome&&x.qtd>0)};
+   const msg=modal.querySelector('#gf-m');
+   if(!p.titulo){msg.textContent='Coloque um título.';return;}
+   if(p.urgente&&!p.prazo_horas){msg.textContent='Missão urgente precisa de um prazo (dias ou horas).';return;}
+   btn.disabled=true;
+   try{const id=await CONTA.rpc('guilda_modelo_salvar',{p_id:ed?m.id:null,p});await carregarModelos();
+    if(pub){disponibilizar(MODELOS.find(x=>x.id===id),el);}else{closeModal();toast(ed?'Modelo salvo.':'Modelo criado.');}drawModelos(el);}
+   catch(e){msg.textContent=e.message;btn.disabled=false;}};
+  modal.querySelector('#gf').onsubmit=ev=>{ev.preventDefault();salvar(false,ev.submitter||modal.querySelector('#gf button[type=submit]'));};
+  const pb=modal.querySelector('#gf-pub');if(pb)pb.onclick=()=>salvar(true,pb);
+ }
+
  /* ---------- vínculo: Discord → personagem ---------- */
  async function abrirVinculo(){
   if(!CONTA.logado){CONTA.entrar();return;}
@@ -1934,11 +2172,12 @@ const GUILDA=(()=>{
    const pinta=(box,l)=>{box.innerHTML=l.length?l.map(cardHTML).join(''):'<p style="color:var(--faint);grid-column:1/-1">Nenhum.</p>';box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>abrirContrato(+b.dataset.c));};
    pinta(el.querySelector('#gc-ab'),abertos);pinta(el.querySelector('#gc-enc'),enc);
   }
+  else if(aba==='g-modelos')drawModelos(el,!MODELOS);
   else if(aba==='g-sugestoes'){el.innerHTML='<p style="color:var(--muted);margin:0 0 18px;line-height:1.6">Rascunhos de missões. Abra uma para ler, editar e aprovar. Aprovar publica no mural; recusar apaga de vez.</p><div class="g-board" id="gc-sug"></div>';drawSug(el.querySelector('#gc-sug'));}
   else if(aba==='g-pedidos'){el.innerHTML='<p style="color:var(--muted);margin:0 0 18px;line-height:1.6">Contas do Discord pedindo para ser um personagem. Confira pelo @ antes de aprovar: o nome de exibição qualquer um troca, o @ é único.</p><div class="grid" id="gc-ped"></div>';drawPedidos(el.querySelector('#gc-ped'));}
   else if(aba==='g-aventureiros')carregarAvs().then(()=>{if(CENTRAL&&CENTRAL.aba==='g-aventureiros')drawAvs(el);});
  }
- async function central(aba,el){CENTRAL={aba,el};el.innerHTML='<p class="fmsg">Carregando...</p>';if(!CONTA.eu)await CONTA.carregar();await load();if(aba==='g-aventureiros')await carregarAvs();drawCentral();}
+ async function central(aba,el){CENTRAL={aba,el};if(aba==='g-modelos')MODELOS=null;el.innerHTML='<p class="fmsg">Carregando...</p>';if(!CONTA.eu)await CONTA.carregar();await load();if(aba==='g-aventureiros')await carregarAvs();drawCentral();}
  /* vincular uma conta do Discord a um aventureiro (usado na aba Pessoas) */
  async function escolherAventureiro(user,nome){
   await carregarAvs();let q='';
@@ -2046,6 +2285,169 @@ const CONTEUDO={
    <div class="kicker">${g.chip||'Conteúdo'}</div><h3>${g.n}</h3>${g.html()}</div></div>`;
   modal.hidden=false;if(g.init)g.init(modal);document.getElementById('mclose').focus();
  };
+}
+
+/* ---- eventos (#eventos) ----
+   Por enquanto fora do menu e do Meu Perfil: só abre por link (pandherya.com.br/#eventos).
+   Amigo secreto no Supabase: tabelas amigo_* e funções amigo_*. Endereço só aparece para quem tirou a pessoa e para os admins;
+   os pares (amigo_pares) não são lidos por ninguém além do próprio jogador, nem pelos admins. */
+{
+ const s=page('eventos','cal','Eventos','O que está acontecendo em Pandherya agora','<div id="ev"></div>');
+ const box=s.querySelector('#ev');
+ let tab='todos',A=null,aberto=false,carregando=false;
+ const aviso=m=>{let el=document.getElementById('g-toast');if(!el){el=document.createElement('div');el.id='g-toast';el.className='g-toast';el.setAttribute('role','status');document.body.appendChild(el);}
+  el.textContent=m;el.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>el.hidden=true,4200);};
+ async function pub(fn,args={}){const hd=(await CONTA.cabecalho().catch(()=>null))||{apikey:CONFIG.dbKey};
+  const r=await fetch(`${CONFIG.dbUrl}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign(hd,{'Content-Type':'application/json'}),body:JSON.stringify(args)});
+  if(!r.ok)throw new Error('Não foi possível carregar agora.');return r.json();}
+ const brl=v=>'R$ '+Number(v).toLocaleString('pt-BR');
+ const dia=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'–';
+ const endTxt=e=>`<b>${esc(e.nome)}</b><br>${esc(e.rua)}, ${esc(e.num)}${e.comp?' – '+esc(e.comp):''}<br>${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)}<br>CEP ${esc(e.cep)}${e.fone?`<br>Tel. ${esc(e.fone)}`:''}`;
+ const ITX={cultivador:'Incluído em todos os pacotes.',foice:'A partir do pacote de R$ 35.',roupa:'A partir do pacote de R$ 35.','urso-branco':'A partir do pacote de R$ 50.',aura:'Exclusiva do pacote de R$ 100.','urso-esqueletico':'Exclusivo do pacote de R$ 100.'};
+
+ function amigoHTML(){
+  if(!A)return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>Amigo Secreto de Yule</h3></div><p class="fmsg">Carregando...</p></section>`;
+  const eu=A.eu,sort=A.sorteado;let me='';
+  if(!CONTA.logado)me=`<div class="as-state"><h5>Entre para participar</h5><p>A página é aberta para todos, mas para se inscrever e depois ver quem você tirou é preciso entrar com a sua conta do Discord. É ela que garante que só você vê o seu amigo secreto.</p><button class="g-discord" id="as-login">${DISCORD_SVG}Entrar com Discord</button></div>`;
+  else if(!sort&&!eu)me=`<div class="as-state"><h5>Você ainda não está inscrito</h5><p>Precisamos do seu endereço para quem te tirar conseguir mandar o presente. Ele <b>só aparece para quem te tirar</b> e para os admins do evento.</p><button class="gold-btn" id="as-entrar">QUERO PARTICIPAR</button></div>`;
+  else if(!sort&&eu)me=`<div class="as-state ok"><h5>Você está dentro!</h5><p>O sorteio acontece em <b>${dia(A.sorteio_em)}</b>, quando as inscrições fecharem. Depois disso, quem você tirou aparece aqui.</p>
+    <div class="as-addr" style="margin:0 0 12px;max-width:none"><small>Seu endereço de entrega</small>${endTxt(eu.endereco)}${eu.dica?`<div class="dica"><small>Sua dica de presente</small>${esc(eu.dica)}</div>`:''}</div>
+    <div class="as-btns"><button class="tbtn" id="as-edit">Editar endereço e dica</button><button class="tbtn" id="as-sair" style="color:#e07a7a">Sair do amigo secreto</button></div></div>`;
+  else if(sort&&eu&&A.tirou){const t=A.tirou;
+   me=`<div class="as-env">${aberto?`<div class="reveal"><div class="kicker">Seu amigo secreto</div><h5 style="margin-top:14px">Você tirou</h5><div class="nm">${esc(t.personagem)}</div>${t.usuario?`<small style="color:var(--muted)">@${esc(t.usuario)}</small>`:''}
+     <div class="as-addr"><small>Enviar para</small>${endTxt(t.endereco)}${t.dica?`<div class="dica"><small>Dica de ${esc(t.personagem)}</small>${esc(t.dica)}</div>`:''}</div>
+     <p class="as-lock">Presente de até <b>${brl(A.valor)}</b> · enviar até ${dia(A.enviar_ate)} · Só você vê isso. Não conte para ninguém!</p>
+     <div class="as-btns" style="justify-content:center;margin-top:10px"><button class="tbtn" id="as-fechar">Esconder</button><button class="tbtn${eu.enviou?' on':''}" id="as-enviei">${eu.enviou?'✓ Presente enviado':'Já enviei o presente'}</button></div></div>`
+    :`<div class="kicker">Seu amigo secreto</div><button class="seal" id="as-abrir" aria-label="Abrir o envelope">ᚷ</button><h5>O sorteio foi feito. Clique no selo para ver quem você tirou.</h5><p class="as-lock">Confira se ninguém está olhando a sua tela.</p>`}</div>`;}
+  else me=`<div class="as-state"><h5>Inscrições encerradas</h5><p>O sorteio deste ano já foi feito. Fique de olho no Discord para o próximo.</p></div>`;
+  return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>${esc(A.nome)}</h3><span>Troca de presentes de verdade entre os aventureiros de Pandherya</span></div>
+   <div class="as-grid"><div class="box"><div class="as-price"><b><small>R$</small>${A.valor}</b><p>Valor do presente. Pode ser algo de Valheim, nórdico, RPG ou o que combinar com a dica da pessoa. O frete fica por conta de quem envia.</p></div>
+    <ol class="as-steps">
+     <li><div><b>Entre e se inscreva</b><span>Com a conta do Discord. Você informa o endereço de entrega e, se quiser, uma dica do que gosta.</span></div></li>
+     <li><div><b>Sorteio pelo site</b><span>Quando as inscrições fecharem, os admins fazem o sorteio aqui. Ninguém tira a si mesmo e ninguém vê os pares, nem os admins.</span></div></li>
+     <li><div><b>Veja quem você tirou</b><span>Aqui na página do evento aparece o nome do personagem, o nome e o endereço para envio.</span></div></li>
+     <li><div><b>Mande o presente</b><span>Envie até a data limite e marque “já enviei”. Depois é só esperar o seu chegar.</span></div></li>
+    </ol>
+    <div class="as-dates"><div class="${sort?'':'on'}"><small>Inscrições até</small><b>${dia(A.inscricoes_ate)}</b></div><div class="${sort?'on':''}"><small>Sorteio</small><b>${dia(A.sorteio_em)}</b></div><div><small>Enviar até</small><b>${dia(A.enviar_ate)}</b></div></div></div>
+    <div class="as-me">${me}<div class="box"><h4 style="margin-bottom:10px">Inscritos <span style="color:var(--muted);font-family:var(--ui);font-size:13px">· ${A.inscritos.length}</span></h4>
+     <div class="as-ppl">${A.inscritos.length?A.inscritos.map(n=>`<span class="${eu&&n===eu.personagem?'me':''}"><i>${esc(String(n)[0]||'?')}</i>${esc(n)}</span>`).join(''):'<small style="color:var(--faint)">Ninguém ainda. Seja o primeiro!</small>'}</div>
+     <p style="color:var(--faint);font-size:12px;margin:10px 0 0">Só os nomes dos personagens são públicos. Endereços nunca aparecem aqui.</p></div></div></div></section>`;
+ }
+ function pacoteHTML(){
+  const it=k=>byId('itens',k);
+  return `<section class="ev-sec" id="sec-pacote"><div class="ev-sh"><h3>Pacote de Itens</h3><span>A doação, explicada: o que vem em cada pacote e como você recebe</span></div>
+   <div class="pk-how"><div><i>1</i><b>Escolha o pacote</b><span>Veja abaixo o que vem em cada um. Os pacotes maiores incluem tudo dos menores.</span></div>
+    <div><i>2</i><b>Abra um ticket</b><span>Clique em DOAR. Ele leva ao canal de tickets no Discord, onde a equipe combina o pagamento com você.</span></div>
+    <div><i>3</i><b>Confirmação</b><span>Com o pagamento confirmado, a equipe anota o seu personagem e o pacote.</span></div>
+    <div><i>4</i><b>Receba no jogo</b><span>As Runas de Prata e os itens são entregues ao seu personagem dentro do servidor.</span></div></div>
+   <div class="packs">${PACKS.map(p=>`<div class="pack ${p.top?'top':''}">${p.top?'<span class="best">MELHOR CUSTO-BENEFÍCIO</span>':''}<div class="price"><small>R$</small><b>${p.p}</b></div>
+    <div class="runes"><img src="assets/i-runas.jpg" alt="">${p.r} runas prata</div><ul>${p.i.map(k=>`<li><img src="${it(k).img}" alt="">${it(k).n}</li>`).join('')}</ul></div>`).join('')}</div>
+   <div class="packs-foot"><span>Mais diversão, mais aventuras, mais Pandherya! Fortaleça sua lenda!</span><a class="gold-btn" href="${CONFIG.doacaoUrl}" target="_blank" rel="noopener">DOAR</a></div>
+   <div class="pk-items">${Object.keys(ITX).map(k=>{const x=it(k);return `<div class="pk-it"><img src="${x.img}" alt=""><div><em>${esc(x.t)}</em><b>${esc(x.n)}</b><small>${ITX[k]}</small></div></div>`;}).join('')}
+    <div class="pk-it"><img src="assets/i-runas.jpg" alt=""><div><em>Moeda</em><b>Runas de Prata</b><small>A moeda mais alta do servidor: 1 Runa = 5 Pandherys = 500 Moedas de Ouro.</small></div></div></div></section>`;
+ }
+ function yuleHTML(){
+  const Y=window.YULE||{},antes=!Y.fase||Y.fase==='antes',noite=Y.noite||0;
+  return `<section class="ev-sec" id="sec-yule"><div class="ev-sh"><h3>Yule</h3><span>O festival do inverno em Pandherya · 07/12 a 06/01</span></div>
+   <div class="yu-hero"><div class="box yu-box"><div class="kicker">${antes?'Faltam para o solstício':Y.fase==='fim'?'O festival terminou':'As 12 Noites de Yule'}</div>
+     ${antes?`<div class="yu-count"><div><b>${Y.faltam??'–'}</b><small>dias</small></div><div><b>21</b><small>dezembro</small></div><div><b>12</b><small>noites</small></div></div>`:Y.fase==='fim'?'':`<p class="yu-noite">${noite}ª noite</p>`}
+     <div class="yu-noites" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i class="${i<noite?'on':''}"></i>`).join('')}</div>
+     <p style="color:var(--muted);line-height:1.6;margin:14px 0 0">A noite mais longa do ano abre as 12 Noites de Yule. Durante o festival o site muda de tema, o Bardo toca e a Guilda publica missões especiais.</p></div>
+    <div class="box"><h4>O que tem no Yule</h4><ul class="yu-list">
+     <li><i>ᛃ</i><div><b>Missões Jól na Guilda</b>Contratos especiais com aura de gelo e brasa, só durante o festival.</div></li>
+     <li><i>ᚷ</i><div><b>Amigo Secreto de Yule</b>A troca de presentes entre os aventureiros.</div></li>
+     <li><i>ᛚ</i><div><b>O Bardo</b>Músicas nórdicas tocando enquanto você navega pelo site.</div></li>
+    </ul><p style="margin:14px 0 0"><a class="gold-btn" href="#guilda">VER A GUILDA</a></p></div></div></section>`;
+ }
+ function desenha(){
+  const ins=A&&A.eu;
+  box.innerHTML=`<div class="tabs" id="ev-tabs">${[['todos','TODOS'],['amigo','AMIGO SECRETO'],['pacote','PACOTE DE ITENS'],['yule','YULE']].map(([k,l])=>`<button data-f="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+   ${tab==='todos'?`<div class="ev-feat">
+    <button class="ev-card" data-go="amigo"><div class="ev-art"><img src="assets/yule/menu3.jpg" alt="" style="object-position:50% 30%"><span class="chip live">${A&&A.sorteado?'SORTEIO FEITO':'INSCRIÇÕES ABERTAS'}</span></div>
+     <div class="ev-body"><h4>Amigo Secreto de Yule</h4><p>Os aventureiros trocam presentes de verdade, pelo correio. O sorteio é feito aqui no site.</p>
+     <div class="ev-meta">${A?`<span>Presente de ${brl(A.valor)}</span><span>${A.inscritos.length} inscrito${A.inscritos.length===1?'':'s'}</span>${ins?'<span class="ok">Você está dentro</span>':''}`:''}</div><em>PARTICIPAR →</em></div></button>
+    <button class="ev-card" data-go="pacote"><div class="ev-art"><img src="assets/doacao-t8.jpg" alt=""><span class="chip">SEMPRE DISPONÍVEL</span></div>
+     <div class="ev-body"><h4>Pacote de Itens</h4><p>Apoie o servidor e receba itens exclusivos. Aqui está tudo explicado: o que vem em cada pacote e como recebe.</p><div class="ev-meta"><span>De R$ 15 a R$ 100</span><span>Entrega no jogo</span></div><em>VER PACOTES →</em></div></button>
+    <button class="ev-card" data-go="yule"><div class="ev-art"><img src="assets/yule/menu1.jpg" alt="" style="object-position:4% 50%"><span class="chip live">${window.YULE&&window.YULE.ativo?'ACONTECENDO':'07/12 A 06/01'}</span></div>
+     <div class="ev-body"><h4>Yule</h4><p>O festival do inverno: as 12 noites a partir do solstício, missões Jól na Guilda e o tema de inverno no site.</p><div class="ev-meta"><span>07/12 a 06/01</span><span>Solstício 21/12</span></div><em>VER O FESTIVAL →</em></div></button></div>`:''}
+   ${tab==='todos'||tab==='amigo'?amigoHTML():''}${tab==='todos'||tab==='pacote'?pacoteHTML():''}${tab==='todos'||tab==='yule'?yuleHTML():''}`;
+  box.querySelectorAll('#ev-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.f;desenha();});
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;desenha();s.scrollTop=0;});
+  const on=(id,f)=>{const el=box.querySelector('#'+id);if(el)el.onclick=f;};
+  on('as-login',CONTA.entrar);on('as-entrar',()=>form());on('as-edit',()=>form(A.eu));
+  on('as-sair',()=>{modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Sair do amigo secreto"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Amigo secreto</div><h3>Sair do amigo secreto?</h3><p style="color:var(--muted)">Sua inscrição e seu endereço são apagados.</p>
+    <p style="display:flex;gap:10px"><button class="gold-btn" id="as-x">SAIR</button><button class="tbtn" id="as-c">Cancelar</button></p></div></div>`;modal.hidden=false;
+    modal.querySelector('#as-c').onclick=closeModal;modal.querySelector('#as-x').onclick=async()=>{try{await CONTA.rpc('amigo_sair');closeModal();aviso('Você saiu do amigo secreto.');carregar();}catch(e){aviso(e.message);}};});
+  on('as-abrir',()=>{aberto=true;desenha();});on('as-fechar',()=>{aberto=false;desenha();});
+  on('as-enviei',async()=>{try{await CONTA.rpc('amigo_enviei',{p_ok:!A.eu.enviou});A.eu.enviou=!A.eu.enviou;aviso(A.eu.enviou?'Marcado como enviado.':'Desmarcado.');desenha();}catch(e){aviso(e.message);}});
+ }
+ function form(atual){
+  const e=(atual&&atual.endereco)||{},ge=CONTA.eu,nomeP=(atual&&atual.personagem)||(ge&&ge.aventureiro&&ge.aventureiro.nome)||'';
+  const F=(k,l,ph,cls,extra='')=>`<label class="fld${cls?' '+cls:''}"><span>${l}</span><input type="text" id="fi-${k}" value="${esc(e[k]||'')}" placeholder="${ph}" ${extra}></label>`;
+  modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="Inscrição no amigo secreto"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
+   <div class="kicker">${esc(A.nome)}</div><h3>${atual?'Editar inscrição':'Inscrição'}</h3>
+   <p style="color:var(--muted);margin:4px 0 16px;line-height:1.6">Seu endereço só aparece para quem te tirar e para os admins do evento.</p>
+   <form class="fgrid" id="fi">
+    <label class="fld full"><span>Seu personagem</span><input type="text" id="fi-personagem" maxlength="40" required value="${esc(nomeP)}" placeholder="O nome que vai aparecer para quem te tirar"></label>
+    ${F('nome','Nome completo (destinatário)','Como deve ir no pacote','full','required maxlength="80"')}
+    ${F('cep','CEP','00000-000','','required inputmode="numeric" maxlength="9"')}
+    ${F('fone','Telefone (opcional)','Para a transportadora, se precisar','','maxlength="20"')}
+    ${F('rua','Rua / Avenida','','full','required maxlength="120"')}
+    ${F('num','Número','','','required maxlength="10"')}
+    ${F('comp','Complemento (opcional)','Apto, bloco...','','maxlength="60"')}
+    ${F('bairro','Bairro','','','required maxlength="60"')}
+    ${F('cidade','Cidade','','','required maxlength="60"')}
+    ${F('uf','Estado (UF)','SP','','required maxlength="2" style="text-transform:uppercase"')}
+    <label class="fld full"><span>Dica de presente (opcional)</span><textarea id="fi-dica" rows="2" maxlength="200" placeholder="Ex.: camiseta G, gosto de canecas, nada de doce...">${esc((atual&&atual.dica)||'')}</textarea><small>Aparece para quem te tirar.</small></label>
+    <label class="chk full"><input type="checkbox" id="fi-ok" ${atual?'checked':''} required><span>Vou comprar e enviar um presente de até <b>${brl(A.valor)}</b> para quem eu tirar, até ${dia(A.enviar_ate)}.</span></label>
+    <div class="full"><button class="gold-btn" type="submit">${atual?'SALVAR':'CONFIRMAR INSCRIÇÃO'}</button><p class="fmsg err" id="fi-m"></p></div>
+   </form></div></div>`;
+  modal.hidden=false;
+  const $f=k=>modal.querySelector('#fi-'+k),cep=$f('cep');
+  cep.oninput=async()=>{const v=cep.value.replace(/\D/g,'').slice(0,8);cep.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
+   if(v.length===8){try{const r=await fetch(`https://viacep.com.br/ws/${v}/json/`);const j=await r.json();if(!j.erro){if(j.logradouro)$f('rua').value=j.logradouro;if(j.bairro)$f('bairro').value=j.bairro;$f('cidade').value=j.localidade||'';$f('uf').value=j.uf||'';$f('num').focus();}}catch(_){}}};
+  modal.querySelector('#fi').onsubmit=async ev=>{ev.preventDefault();const g=k=>$f(k).value.trim(),msg=modal.querySelector('#fi-m');
+   if(g('cep').replace(/\D/g,'').length!==8){msg.textContent='CEP precisa ter 8 números.';return;}
+   const btn=ev.submitter||modal.querySelector('#fi button[type=submit]');btn.disabled=true;
+   try{await CONTA.rpc('amigo_inscrever',{p:{personagem:g('personagem'),dica:g('dica'),endereco:{nome:g('nome'),cep:g('cep'),rua:g('rua'),num:g('num'),comp:g('comp'),bairro:g('bairro'),cidade:g('cidade'),uf:g('uf').toUpperCase(),fone:g('fone')}}});
+    closeModal();aviso(atual?'Inscrição atualizada.':'Inscrição confirmada! Agora é esperar o sorteio.');carregar();}
+   catch(e){msg.textContent=e.message;btn.disabled=false;}};
+ }
+ async function carregar(){if(carregando)return;carregando=true;try{if(CONTA.logado&&!CONTA.eu)await CONTA.carregar();A=await pub('amigo_estado');}catch(e){if(!A)box.innerHTML=`<p class="fmsg err">${esc(e.message)}</p>`;carregando=false;return;}carregando=false;desenha();}
+ window.__eventosAbrir=()=>{if(!A)desenha();carregar();};
+ CONTA.on(()=>{if(location.hash==='#eventos')carregar();});
+
+ /* Central dos Admins › Eventos › Amigo secreto (só admins do site) */
+ async function admin(el){
+  el.innerHTML='<p class="fmsg">Carregando...</p>';let D;
+  try{D=await CONTA.rpc('amigo_admin');}catch(e){el.innerHTML=`<p class="fmsg err">${esc(e.message)}</p>`;return;}
+  const c=D.config,L=D.inscritos,sort=!!c.sorteado_em,env=L.filter(x=>x.enviou).length;
+  el.innerHTML=`<div class="as-adm"><p class="md-help">A página do evento ainda está fora do menu: só abre pelo link <a href="#eventos" style="color:var(--gold)">pandherya.com.br/#eventos</a>.</p>
+   <div class="stats"><div><b>${L.length}</b><small>Inscritos</small></div><div><b>${brl(c.valor)}</b><small>Presente</small></div><div><b>${sort?'Feito':'Pendente'}</b><small>Sorteio</small></div><div><b>${sort?env+'/'+L.length:'–'}</b><small>Enviaram</small></div></div>
+   <div class="box" style="margin-bottom:16px"><h4>Configuração</h4><div class="fgrid">
+    <label class="fld full"><span>Nome do evento</span><input type="text" id="aa-n" maxlength="60" value="${esc(c.nome)}"></label>
+    <label class="fld"><span>Valor do presente (R$)</span><input type="text" inputmode="numeric" id="aa-v" value="${c.valor}"${sort?' disabled':''}></label>
+    <label class="fld"><span>Inscrições até</span><input type="date" id="aa-i" value="${c.inscricoes_ate}"${sort?' disabled':''}></label>
+    <label class="fld"><span>Data do sorteio</span><input type="date" id="aa-s" value="${c.sorteio_em}"${sort?' disabled':''}></label>
+    <label class="fld"><span>Enviar até</span><input type="date" id="aa-e" value="${c.enviar_ate}"></label>
+    <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="tbtn" id="aa-save">Salvar</button><span style="flex:1"></span>
+     ${sort?`<span style="color:var(--muted);font-size:12px">Sorteio feito em ${new Date(c.sorteado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span><button class="tbtn" id="aa-undo" style="color:#e07a7a">Desfazer sorteio</button>`:`<button class="gold-btn" id="aa-sort"${L.length<3?' disabled title="Precisa de pelo menos 3 inscritos"':''}>REALIZAR SORTEIO</button>`}</div></div></div>
+   <div class="box"><h4>Inscritos</h4><p class="md-help" style="margin-top:-6px">Os admins veem os endereços para resolver problema de entrega, mas <b>não veem quem tirou quem</b>. Só o próprio jogador vê o par dele.</p>
+    <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>Personagem</th><th>Destinatário e endereço</th><th>Dica</th><th>${sort?'Presente':'Situação'}</th><th></th></tr></thead><tbody>
+    ${L.map(p=>{const e=p.endereco;return `<tr><td><b>${esc(p.personagem)}</b>${p.usuario?`<br><small>@${esc(p.usuario)}</small>`:''}</td><td style="font-size:12.5px;line-height:1.5">${esc(e.nome)}<br><small>${esc(e.rua)}, ${esc(e.num)}${e.comp?' – '+esc(e.comp):''} · ${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)} · CEP ${esc(e.cep)}${e.fone?' · '+esc(e.fone):''}</small></td>
+     <td style="font-size:12.5px;max-width:220px">${p.dica?esc(p.dica):'<small>–</small>'}</td><td>${sort?(p.enviou?'<span class="pill g">Enviou</span>':'<span class="pill y">Ainda não</span>'):'<span class="pill g">Inscrito</span>'}</td>
+     <td style="text-align:right">${sort?'':`<button class="tbtn" data-rm="${p.user_id}">Remover</button>`}</td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--faint)">Ninguém inscrito ainda.</td></tr>'}
+    </tbody></table></div></div><p class="fmsg err" id="aa-m"></p></div>`;
+  const msg=el.querySelector('#aa-m'),q=x=>el.querySelector(x);
+  const confirma=(tit,txt,bt,f)=>{modal.innerHTML=`<div class="mbox gbox" role="dialog" aria-modal="true" aria-label="${esc(tit)}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button><div class="kicker">Amigo secreto</div><h3>${tit}</h3><p style="color:var(--muted);line-height:1.6">${txt}</p>
+    <p style="display:flex;gap:10px"><button class="gold-btn" id="cf-ok">${bt}</button><button class="tbtn" id="cf-c">Cancelar</button></p><p class="fmsg err" id="cf-m"></p></div></div>`;modal.hidden=false;
+    modal.querySelector('#cf-c').onclick=closeModal;modal.querySelector('#cf-ok').onclick=async ev=>{ev.target.disabled=true;try{await f();closeModal();admin(el);}catch(e){modal.querySelector('#cf-m').textContent=e.message;ev.target.disabled=false;}};};
+  q('#aa-save').onclick=async()=>{try{await CONTA.rpc('amigo_configurar',{p:{nome:q('#aa-n').value,valor:q('#aa-v').value,inscricoes_ate:q('#aa-i').value,sorteio_em:q('#aa-s').value,enviar_ate:q('#aa-e').value}});aviso('Configuração salva.');admin(el);A=null;}catch(e){msg.textContent=e.message;}};
+  const so=q('#aa-sort');if(so)so.onclick=()=>confirma('Realizar o sorteio?',`Sorteio entre os ${L.length} inscritos. Depois disso ninguém entra nem sai, e cada um já vê quem tirou na página do evento.`,'SORTEAR',async()=>{await CONTA.rpc('amigo_sortear');aviso('Sorteio feito!');A=null;});
+  const un=q('#aa-undo');if(un)un.onclick=()=>confirma('Desfazer o sorteio?','Os pares somem, as marcações de “enviei” também, e as inscrições reabrem. Quem já viu quem tirou vai tirar outra pessoa no próximo sorteio.','DESFAZER',async()=>{await CONTA.rpc('amigo_desfazer');aviso('Sorteio desfeito.');A=null;});
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=L.find(x=>x.user_id===b.dataset.rm);confirma(`Remover ${esc(p.personagem)}?`,'A inscrição e o endereço dele são apagados.','REMOVER',async()=>{await CONTA.rpc('amigo_remover',{p_user:p.user_id});A=null;});});
+ }
+ window.EVENTOS={admin};
 }
 
 /* ---- narrador ---- */
@@ -2361,7 +2763,8 @@ function abrirGuia(tipo){if(tipo==='cla'){modal.innerHTML=`<div class="mbox guia
    if(!window.__nomesSync){window.__nomesSync=1;const rows=['personagens','ordens'].flatMap(c=>ORIGINAL[c].map(i=>({tipo:c,item_id:i.id,nome:String(i.n),atualizado_em:new Date().toISOString()})));
      api('/rest/v1/nomes_oficiais?on_conflict=tipo,item_id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)}).catch(()=>{window.__nomesSync=0;});}
    const GRUPOS=[me.admin&&['Site',[['pendente','PENDENTES'],['aprovado','APROVADAS'],['recusado','RECUSADAS'],['nosite','NO SITE'],['jornal','JORNAL']]],
-     MESTRE&&['Guilda',[['g-contratos','CONTRATOS'],['g-aventureiros','AVENTUREIROS'],['g-pedidos','PEDIDOS DO DISCORD']]],
+     MESTRE&&['Guilda',[['g-contratos','CONTRATOS'],['g-modelos','MODELOS'],['g-aventureiros','AVENTUREIROS'],['g-pedidos','PEDIDOS DO DISCORD']]],
+     me.admin&&['Eventos',[['amigo','AMIGO SECRETO']]],
      me.dono&&['Pessoas',[['usuarios','USUÁRIOS']]]].filter(Boolean);
    const ok=GRUPOS.flatMap(g=>g[1].map(x=>x[0]));if(!ok.includes(aba))aba=ok[0];
    root.innerHTML=`<div class="adm-bar" style="align-items:flex-start"><div style="display:grid;gap:10px">${GRUPOS.map(([g,abas])=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="kicker" style="margin:0;min-width:64px">${g}</span><div class="seg">${abas.map(([k,l])=>`<button type="button" data-aba="${k}" class="${k===aba?'on':''}">${l}</button>`).join('')}</div></div>`).join('')}</div>
@@ -2372,6 +2775,7 @@ function abrirGuia(tipo){if(tipo==='cla'){modal.innerHTML=`<div class="mbox guia
    if(aba==='nosite')return noSite(list);
    if(aba==='jornal')return jornalAdm(list);
    if(aba==='usuarios')return usuariosAdm(list);
+   if(aba==='amigo')return window.EVENTOS.admin(list);
    if(aba.startsWith('g-'))return GUILDA.central(aba,list);
    try{
      const rows=await api(`/rest/v1/envios?select=*&status=eq.${aba}${aba==='aprovado'?'&arquivado=eq.false':''}&order=criado_em.${aba==='pendente'?'asc':'desc'}`);
@@ -2687,6 +3091,7 @@ function route(){
   if(r==='explorador')QUIZ.abrir();
   if(r==='admin'&&window.__admAbrir)window.__admAbrir();
   if(r==='perfil'&&window.__perfilAbrir)window.__perfilAbrir();
+  if(r==='eventos'&&window.__eventosAbrir)window.__eventosAbrir();
   views[r].scrollTop=0;modal.hidden=true;modal.innerHTML='';
   if(r==='conteudo')window.CONTEUDO_ABRIR(sub);
 }
