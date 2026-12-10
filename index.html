@@ -817,6 +817,12 @@ output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidd
 .fld input[type=date]{color-scheme:dark}
 .fld input:disabled{opacity:.55}
 
+.mp-evs{display:grid;gap:8px}
+.mp-ev{display:flex;gap:12px;align-items:center;background:#0a0e1a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:inherit;text-decoration:none}
+.mp-ev:hover{border-color:var(--gold-dim)}
+.mp-ev i{font-style:normal;font-size:20px;color:var(--gold);width:24px;text-align:center}
+.mp-ev b{display:block;color:var(--text);font-size:13.5px;font-weight:600}
+.mp-ev small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -1184,7 +1190,7 @@ const pic=(it,cls='')=>it.img?`<img src="${it.img}" alt="" loading="lazy" class=
 const NAV=[
  ['inicio','home','Início'],['mapa','map','Mapa'],['locais','pin','Locais'],['personagens','users','Personagens'],['ordens','shield','Ordens & Casas'],
  ['bestiario','skull','Bestiário'],['itens','sword','Itens'],['lore','book','Lore'],['biblioteca','scroll','Biblioteca'],['explorador','compass','Quem Disse?'],['enviar','quill','Inclua sua História'],
- '-',['taverna','mug','Taverna','wiki'],['guilda','crown','Guilda dos Aventureiros'],['doar','gift','Doar'],['live','live','Live','live'],['conteudo','play','Conteúdo'],['narrador','music','Narrador']
+ '-',['taverna','mug','Taverna','wiki'],['guilda','crown','Guilda dos Aventureiros'],['eventos','cal','Eventos'],['doar','gift','Doar'],['live','live','Live','live'],['conteudo','play','Conteúdo'],['narrador','music','Narrador']
 ];
 const nav=document.getElementById('nav');
 nav.innerHTML=NAV.map(n=>n==='-'?'<hr>':`<a href="#${n[0]}" data-r="${n[0]}" data-tip="${n[2]}" aria-label="${n[2]}" class="${n[3]||''}">${svg(n[1])}</a>`).join('');
@@ -2291,7 +2297,7 @@ const CONTEUDO={
 }
 
 /* ---- eventos (#eventos) ----
-   Por enquanto fora do menu e do Meu Perfil: só abre por link (pandherya.com.br/#eventos).
+   No menu lateral e no Meu Perfil.
    Amigo secreto no Supabase: tabelas amigo_* e funções amigo_*. O presente é um item do jogo (sem endereço).
    Os pares (amigo_pares) não são lidos por ninguém além do próprio jogador, nem pelos admins. */
 {
@@ -2409,7 +2415,7 @@ const CONTEUDO={
   el.innerHTML='<p class="fmsg">Carregando...</p>';let D;
   try{D=await CONTA.rpc('amigo_admin');}catch(e){el.innerHTML=`<p class="fmsg err">${esc(e.message)}</p>`;return;}
   const c=D.config,L=D.inscritos,sort=!!c.sorteado_em,env=L.filter(x=>x.enviou).length;
-  el.innerHTML=`<div class="as-adm"><p class="md-help">A página do evento ainda está fora do menu: só abre pelo link <a href="#eventos" style="color:var(--gold)">pandherya.com.br/#eventos</a>.</p>
+  el.innerHTML=`<div class="as-adm"><p class="md-help">Página do evento: <a href="#eventos" style="color:var(--gold)">Eventos</a>.</p>
    <div class="stats"><div><b>${L.length}</b><small>Inscritos</small></div><div><b style="font-size:15px;line-height:1.3">Item do jogo</b><small>Presente</small></div><div><b>${sort?'Feito':'Pendente'}</b><small>Sorteio</small></div><div><b>${sort?env+'/'+L.length:'–'}</b><small>Entregaram</small></div></div>
    <div class="box" style="margin-bottom:16px"><h4>Configuração</h4><div class="fgrid">
     <label class="fld full"><span>Nome do evento</span><input type="text" id="aa-n" maxlength="60" value="${esc(c.nome)}"></label>
@@ -2683,7 +2689,11 @@ function abrirGuia(tipo){if(tipo==='cla'){modal.innerHTML=`<div class="mbox guia
   hs.forEach(h=>{const [l,c]=STH[h.status]||[h.status,'var(--muted)'];itens.push(`<li><b style="color:var(--muted);font-weight:400">${h.tipo==='cla'?'Clã':'Personagem'}</b><span>${esc(h.nome||'(sem nome)')} <small style="color:${c}">· ${l}</small></span>${h.status!=='recusado'?`<button class="tbtn" style="height:28px" data-ler-h="${h.id}">Ler</button>`:'<span></span>'}</li>`);});
   const hist=`<div class="box"><div class="mp-h"><h4>Minhas histórias</h4><a class="tbtn" href="#enviar" style="height:30px">Enviar nova</a></div>${itens.length?`<ul class="pf-hist">${itens.join('')}</ul>`:'<p class="mp-vazio">Nenhuma história ligada à sua conta.</p>'}
    <p class="pf-p" style="margin:12px 0 0!important;font-size:12.5px">Aqui você só lê. Para corrigir alguma coisa na sua história, fale com os admins.</p></div>`;
-  box.innerHTML=`<div class="mp-grid"><div class="mp-col">${ficha}${tits}</div><div class="mp-col">${cont}${rec}${hist}</div></div>
+  const evs=`<div class="box"><div class="mp-h"><h4>Eventos</h4><a class="tbtn" href="#eventos" style="height:30px">Ver todos</a></div><div class="mp-evs">
+   <a class="mp-ev" href="#eventos"><i>ᚷ</i><div><b>Amigo Secreto de Yule</b><small>Troca de presentes no jogo</small></div></a>
+   <a class="mp-ev" href="#eventos"><i>ᛃ</i><div><b>Yule</b><small>O festival do inverno</small></div></a>
+   <a class="mp-ev" href="#eventos"><i>ᚠ</i><div><b>Pacote de Itens</b><small>Apoie o servidor</small></div></a></div></div>`;
+  box.innerHTML=`<div class="mp-grid"><div class="mp-col">${ficha}${tits}</div><div class="mp-col">${evs}${cont}${rec}${hist}</div></div>
    <p style="text-align:center;margin-top:20px"><button class="tbtn" id="mp-s">Sair da conta</button></p>`;
   const v=box.querySelector('#mp-v');if(v)v.onclick=()=>GUILDA.abrirVinculo();
   box.querySelector('#mp-s').onclick=async()=>{await CONTA.sair();P=null;desenha();};
