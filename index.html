@@ -789,6 +789,20 @@ output.cb-val{display:flex;align-items:center;color:var(--gold-lt);overflow:hidd
 .md-card .md-last{font-size:11.5px;color:#6b5634}
 .md-card .md-tag{position:absolute;top:-9px;right:12px;font-size:9.5px;letter-spacing:.18em;background:#2b1f13;color:#e6d7b5;padding:3px 8px;border-radius:3px}
 .md-help{color:var(--muted);margin:0 0 14px;line-height:1.6;font-size:13px}
+/* ordenar / filtrar por rank (mural e modelos) */
+.rk-ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:-6px 0 18px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(10,14,26,.55)}
+.rk-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rk-lb{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.rk-b{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:11px;letter-spacing:.1em}
+.rk-b img{width:18px;height:18px;object-fit:contain}
+.rk-b:hover{color:var(--text);border-color:var(--gold-dim)}
+.rk-b.on{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-bg)}
+.rk-b .n{opacity:.6;font-variant-numeric:tabular-nums}
+.md-grp{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 0 -4px;font-family:var(--display);font-size:17px;color:var(--gold-lt)}
+.md-grp img{width:30px;height:30px;object-fit:contain}
+.md-grp small{font-family:inherit;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.md-grp:after{content:"";flex:1;height:1px;background:var(--line)}
+.md-grp:first-child{margin-top:0}
 .g-card .g-from{font-size:10.5px;color:#6b5634;letter-spacing:.06em}
 .as-adm .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 .as-adm .stats div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
@@ -1529,13 +1543,26 @@ const GUILDA=(()=>{
   return `<div class="g-esp e-${c.especial}" style="--r:${r}">${flags}<div class="g-esp-fx" aria-hidden="true">${fx}</div>${ring}<div class="g-esp-crest" aria-hidden="true"><i><b>${e.runa}</b></i></div>
    <div class="g-esp-frame"><div class="g-esp-metal"><i class="g-esp-c tl"></i><i class="g-esp-c tr"></i><i class="g-esp-c bl"></i><i class="g-esp-c br"></i>${card.replace('<!--flags-->','')}</div></div></div>`;
  }
- const S={sug:[],tab:'mural',filtro:'aberto',bioma:'',rank:'',tier:'',q:'',av:[],cs:[],links:[],ok:false};
+ const S={sug:[],tab:'mural',filtro:'aberto',bioma:'',rank:'',ord:'',tier:'',q:'',av:[],cs:[],links:[],ok:false};
+ /* ordenar e mostrar só um rank: o mesmo controle no mural dos jogadores e nos modelos do Forseti.
+    st = {ord:''|'asc'|'desc', rank:''|'E'...}; ordens = [[valor,rótulo]]; conta = {rank: quantidade} */
+ const RKS=Object.keys(VAL);
+ const rankSort=ord=>(a,b)=>ord==='asc'?ORD(a.rank)-ORD(b.rank):ord==='desc'?ORD(b.rank)-ORD(a.rank):0;
+ function rankCtl(st,ordens,conta){
+  return `<div class="rk-grp" role="group" aria-label="Ordenar"><span class="rk-lb">Ordenar</span>${ordens.map(([v,l])=>`<button type="button" class="rk-b${st.ord===v?' on':''}" data-ro="${v}">${l}</button>`).join('')}</div>
+   <div class="rk-grp" role="group" aria-label="Mostrar só um rank"><span class="rk-lb">Só o rank</span><button type="button" class="rk-b${!st.rank?' on':''}" data-rk="">Todos</button>${RKS.map(k=>`<button type="button" class="rk-b${st.rank===k?' on':''}" data-rk="${k}" title="Rank ${k} · ${T(k).n}"><img src="${EMB(k)}" alt="">${k}${conta?` <span class="n">${conta[k]||0}</span>`:''}</button>`).join('')}</div>`;
+ }
+ function rankBind(box,st,redraw){
+  box.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{st.ord=b.dataset.ro;redraw();});
+  box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{st.rank=st.rank===b.dataset.rk?'':b.dataset.rk;redraw();});
+ }
+ const ORD_MURAL=[['','Mais recentes'],['asc','Rank E → SS'],['desc','Rank SS → E']];
 
  const s=page('guilda','crown','Guilda dos Aventureiros','Os contratos do Lox Bêbado e o Quadro de Honra dos aventureiros.',`
   <div class="g-top"><img class="g-crest" src="assets/guilda/guilda.webp" alt="Emblema da Guilda dos Aventureiros do Lox Bêbado">
    <div class="tabs g-tabs"><button data-gt="mural" class="on">MURAL DE CONTRATOS</button><button data-gt="ranking">QUADRO DE HONRA</button></div>
    <div class="g-conta" id="g-conta"></div></div>
-  <div id="g-mural"><details class="cb-fold"><summary><img src="assets/cambio/runa.webp" alt=""><img src="assets/cambio/pandherys.webp" alt=""><img src="assets/cambio/ouro.webp" alt=""><b>Câmbio Realms</b><span>Converter moedas</span></summary>${cambioHTML('cambio-guilda')}</details><div id="g-desk"></div><div class="g-bar" id="g-filtros"></div><div class="g-board" id="g-board"><p class="g-load">Carregando contratos...</p></div></div>
+  <div id="g-mural"><details class="cb-fold"><summary><img src="assets/cambio/runa.webp" alt=""><img src="assets/cambio/pandherys.webp" alt=""><img src="assets/cambio/ouro.webp" alt=""><b>Câmbio Realms</b><span>Converter moedas</span></summary>${cambioHTML('cambio-guilda')}</details><div id="g-desk"></div><div class="g-bar" id="g-filtros"></div><div class="rk-ctl" id="g-rk"></div><div class="g-board" id="g-board"><p class="g-load">Carregando contratos...</p></div></div>
   <div id="g-ranking" hidden><div class="g-founder" id="g-founder"></div><div class="g-tiers" id="g-tiers"></div>
    <div class="g-bar"><label class="search" style="max-width:320px">${svg('search')}<input id="g-q" placeholder="Buscar aventureiro" aria-label="Buscar aventureiro"></label><span class="g-sp"></span><span class="g-count" id="g-rc"></span></div>
    <div class="g-tablewrap"><table class="g-rank"><thead><tr><th>#</th><th>Aventureiro</th><th class="num">Missões honradas</th><th class="num">Pontos</th><th class="num">Falhas</th><th>Próxima classe</th></tr></thead><tbody id="g-rank"></tbody></table></div></div>`);
@@ -1630,10 +1657,10 @@ const GUILDA=(()=>{
   const ch=[['aberto','ABERTOS'],['vagas','COM VAGAS'],['andamento','EM ANDAMENTO'],['encerrado','ENCERRADOS']];if(meuId())ch.unshift(['meus','MEUS CONTRATOS']);
   if(S.filtro==='meus'&&!meuId())S.filtro='aberto';
   $('#g-filtros').innerHTML=ch.map(([k,l])=>`<button class="g-chip${S.filtro===k?' on':''}" data-f="${k}">${l}<span class="n">${n[k]}</span></button>`).join('')+
-   `<span class="g-sp"></span><select class="g-sel" id="g-rankf" aria-label="Filtrar por rank"><option value="">Todos os ranks</option>${Object.keys(VAL).map(k=>`<option value="${k}"${S.rank===k?' selected':''}>Rank ${k} · ${T(k).n}</option>`).join('')}</select><select class="g-sel" id="g-bioma" aria-label="Filtrar por bioma"><option value="">Todos os biomas</option>${BIOMAS.map(b=>`<option${S.bioma===b?' selected':''}>${b}</option>`).join('')}</select>`;
+   `<span class="g-sp"></span><select class="g-sel" id="g-bioma" aria-label="Filtrar por bioma"><option value="">Todos os biomas</option>${BIOMAS.map(b=>`<option${S.bioma===b?' selected':''}>${b}</option>`).join('')}</select>`;
   $('#g-filtros').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filtro=b.dataset.f;S.verOcultos=false;drawFiltros();drawBoard();});
   $('#g-bioma').onchange=e=>{S.bioma=e.target.value;drawBoard();};
-  $('#g-rankf').onchange=e=>{S.rank=e.target.value;drawBoard();};
+  drawRankMural();
  }
  function cardHTML(c,i){
   const st=stOf(c),t=T(c.rank),tot=c.items.reduce((a,x)=>a+x.qtd,0);
@@ -1651,11 +1678,12 @@ const GUILDA=(()=>{
    <div class="g-ppl">${c.people.length?`Líder: <b>${esc(nomeAv(c.people[0]))}</b>${c.people.length>1?` + ${c.people.length-1}`:''}`:'Ninguém aceitou ainda'} · ${c.vagas?`${c.people.length}/${c.vagas} vagas`:'Integrantes escolhidos pelo Forseti'}</div>
    <div class="g-ft"><span class="rw">${esc(c.recompensa||'Recompensa a combinar')}</span><span class="pts">+${pts(c)} pts${c.pontos_extra?` <small>(${c.pontos_extra} extra)</small>`:''}</span></div>${espRunas(c)}</button>`,r,flags);
  }
+ function drawRankMural(){const box=$('#g-rk');if(!box)return;box.innerHTML=rankCtl(S,ORD_MURAL);rankBind(box,S,()=>{drawRankMural();drawBoard();});}
  function drawBoard(){
   const list=S.cs.filter(c=>{const st=stOf(c);if(S.bioma&&c.bioma!==S.bioma)return false;if(S.rank&&c.rank!==S.rank)return false;
    if(S.filtro==='meus')return c.people.includes(meuId())&&(S.verOcultos?S.ocultos.has(c.id):!(S.ocultos&&S.ocultos.has(c.id)));if(S.filtro==='vagas')return temVaga(c);if(S.filtro==='encerrado')return c.status!=='aberto';if(S.filtro==='andamento')return st==='andamento'||st==='conferencia'||(st==='esgotada'&&c.people.length);if(S.filtro==='aberto'&&st==='esgotada')return !c.people.length;return st===S.filtro;});
   const b=$('#g-board');
-  list.sort(urgPrimeiro);
+  const rs=rankSort(S.ord);list.sort((x,y)=>urgPrimeiro(x,y)||rs(x,y));
   b.innerHTML=list.length?list.map(cardHTML).join(''):`<div class="empty"><h4>Mural vazio</h4><p>Nenhum contrato aqui${S.bioma||S.rank?' nesse filtro':''} por enquanto.</p></div>`;
   b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>abrirContrato(+el.dataset.c));
   b.querySelectorAll('[data-ocu]').forEach(x=>{const f=async ev=>{ev.stopPropagation();ev.preventDefault();const id=+x.dataset.ocu,on=x.dataset.v==='1';
@@ -1832,7 +1860,7 @@ const GUILDA=(()=>{
  /* ---------- modelos de missão (Central › Guilda › Modelos) ----------
     Missões pré-definidas que o Mestre disponibiliza quantas vezes quiser. Cada "Disponibilizar" publica
     contratos novos iguais ao modelo (guilda_modelo_disponibilizar), ligados a ele por modelo_id para a contagem. */
- let MODELOS=null;
+ let MODELOS=null;const MD_S={ord:'asc',rank:''};
  async function carregarModelos(){try{MODELOS=await CONTA.rpc('guilda_modelos_lista')||[];}catch(e){toast(e.message);MODELOS=[];}}
  const durTxt2=h=>{h=+h||0;if(!h)return 'Sem prazo';const d=Math.floor(h/24),r=h%24;return `${d?d+'d':''}${d&&r?' ':''}${r?r+'h':''}`;};
  function modeloCard(m){
@@ -1848,13 +1876,24 @@ const GUILDA=(()=>{
    <div class="g-ft"><span class="rw">${esc(d.recompensa||'Recompensa a combinar')}</span><span class="pts">+${pts({rank:d.rank||'E',pontos_extra:+d.pontos_extra||0})} pts</span></div>
    <div class="md-acts"><button type="button" class="pub" data-mpub="${m.id}">DISPONIBILIZAR</button><button type="button" data-med="${m.id}">Editar</button><button type="button" class="del" data-mdel="${m.id}">Excluir</button></div>${espRunas(c)}</div>`,'0deg');
  }
+ /* modelos agrupados por rank, com um título para cada rank; dentro do rank, a ordem de antes */
+ function modelosOrdenados(){
+  const rk=m=>(m.dados||{}).rank||'E',ls=MODELOS.map((m,i)=>({m,i,rank:rk(m)})).filter(x=>!MD_S.rank||x.rank===MD_S.rank);
+  if(!ls.length)return `<div class="empty"><h4>Nenhum modelo de rank ${MD_S.rank}</h4><p>Escolha outro rank ou clique em Todos.</p></div>`;
+  ls.sort((a,b)=>rankSort(MD_S.ord)(a,b)||a.i-b.i);
+  let ult='',h='';
+  for(const x of ls){if(x.rank!==ult){ult=x.rank;const t=T(ult),n=ls.filter(y=>y.rank===ult).length;h+=`<div class="md-grp"><img src="${EMB(ult)}" alt="">Rank ${ult} · ${t.n} <small>${n} modelo${n===1?'':'s'}</small></div>`;}h+=modeloCard(x.m);}
+  return h;
+ }
  async function drawModelos(el,recarregar){
   if(recarregar||!MODELOS){el.innerHTML='<p class="fmsg">Carregando...</p>';await carregarModelos();}
   if(!CENTRAL||CENTRAL.aba!=='g-modelos'||!document.body.contains(el))return;
   const env=MODELOS.reduce((a,m)=>a+m.enviadas,0),con=MODELOS.reduce((a,m)=>a+m.concluidas,0);
   el.innerHTML=`<div class="g-bar" style="margin-bottom:10px"><button class="gold-btn" id="md-novo">CRIAR MODELO</button><span class="g-sp"></span><span style="color:var(--muted);font-size:12px">${MODELOS.length} modelo${MODELOS.length===1?'':'s'} · ${env} contrato${env===1?'':'s'} enviado${env===1?'':'s'} · ${con} concluído${con===1?'':'s'}</span></div>
    <p class="md-help">Missões que se repetem. <b>Disponibilizar</b> publica um contrato novo no mural, igual ao modelo, e o modelo continua aqui para usar de novo. Editar ou excluir um modelo não mexe nos contratos que já saíram dele.</p>
-   <div class="md-board">${MODELOS.length?MODELOS.map(modeloCard).join(''):'<div class="empty"><h4>Nenhum modelo ainda</h4><p>Crie o primeiro com as missões que você repete sempre.</p></div>'}</div>`;
+   ${MODELOS.length?`<div class="rk-ctl" id="md-rk">${rankCtl(MD_S,[['asc','Rank E → SS'],['desc','Rank SS → E']],MODELOS.reduce((a,m)=>(a[(m.dados||{}).rank||'E']=(a[(m.dados||{}).rank||'E']||0)+1,a),{}))}</div>`:''}
+   <div class="md-board">${MODELOS.length?modelosOrdenados():'<div class="empty"><h4>Nenhum modelo ainda</h4><p>Crie o primeiro com as missões que você repete sempre.</p></div>'}</div>`;
+  const rk=el.querySelector('#md-rk');if(rk)rankBind(rk,MD_S,()=>drawModelos(el));
   el.querySelector('#md-novo').onclick=()=>abrirModeloForm(null,el);
   const M=id=>MODELOS.find(m=>m.id===+id);
   el.querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>abrirModeloForm(M(b.dataset.med),el));
