@@ -541,6 +541,12 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .pf-rec{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#0a0e1a}.pf-rec.ok{opacity:.55}
 .pf-rec-h{margin-bottom:8px}.pf-rec-h b{display:block;color:var(--text);font-size:14px}.pf-rec-h small{color:var(--muted);font-size:12px}
 .pf-chk{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;font-size:13.5px}.pf-chk input{width:17px;height:17px;accent-color:var(--gold)}.pf-chk input:checked+span{text-decoration:line-through;color:var(--faint)}
+.pf-soma{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:#0a0e1a}
+.pf-soma li+li{border-top:1px solid var(--line2)}
+.pf-soma label{display:grid;grid-template-columns:17px minmax(44px,auto) 1fr;gap:12px;align-items:center;min-height:44px;padding:6px 14px;cursor:pointer;font-size:14px}
+.pf-soma input{width:17px;height:17px;margin:0;accent-color:var(--gold)}
+.pf-soma b{color:var(--gold-lt);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pf-soma .ok b,.pf-soma .ok span{color:var(--muted);text-decoration:line-through}
 .pf-conta{display:grid;gap:14px}.pf-conta>div{border:1px solid var(--line);border-radius:8px;padding:14px}.pf-conta p{color:var(--muted);font-size:13px;margin:6px 0 10px!important}
 @media (max-width:640px){.pf-stats{grid-template-columns:repeat(3,1fr)}}
 .mbox.gbox.paper{background:#e6d7b5;color:#2b1f13;border-color:#8a6a3a;box-shadow:inset 0 0 60px rgba(120,80,30,.25)}
@@ -2105,7 +2111,7 @@ const GUILDA=(()=>{
 
  /* ---------- Central dos Admins: abas da Guilda ---------- */
  let CENTRAL=null,AVF=[],avQ='',avF='';
- async function carregarAvs(){try{AVF=await CONTA.rpc('guilda_aventureiros_lista')||[];}catch(e){toast(e.message);AVF=[];}}
+ async function carregarAvs(){try{AVF=await CONTA.rpc('guilda_aventureiros_lista')||[];AVF.forEach(a=>{if(a.pendentes)a.a_entregar=recLinhas(a.pendentes);});}catch(e){toast(e.message);AVF=[];}}
  function drawAvs(el){
   const lista=AVF.filter(a=>a.nome.toLowerCase().includes(avQ.toLowerCase())&&(!avF||(avF==='pend'?a.a_entregar>0:avF==='sem'?!a.vinculado:a.vinculado)));
   const n={'':AVF.length,sem:AVF.filter(a=>!a.vinculado).length,com:AVF.filter(a=>a.vinculado).length,pend:AVF.filter(a=>a.a_entregar>0).length};
@@ -2145,15 +2151,28 @@ const GUILDA=(()=>{
  }
  /* ---------- Perfil do aventureiro (Mestre): dados, classe, pontos, recompensas e conta num popup só ---------- */
  const partesRec=t=>(t||'').split(/\s*(?:\+|,|;|\n)\s*/).map(x=>x.trim()).filter(Boolean);
+ /* Itens a entregar: junta o que é igual mesmo escrito diferente ("25 Pandherys" + "18 pandherys", "2x orbe de xp lvl 4" + "3 orbes xp lvl4") */
+ const recNorm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!]+$/,'').replace(/\b(lvl|nivel|level)\s*(\d)/g,'lvl $2')
+   .replace(/\bfood\b/g,'comida').replace(/\bexp\b/g,'xp').replace(/\b(moedas?( de ouro)?|gold)\b/g,'ouro').split(/\s+/)
+   .filter(w=>w&&!/^(de|da|do|das|dos)$/.test(w)).map(w=>w.length>3?w.replace(/eis$/,'el').replace(/ns$/,'m').replace(/s$/,''):w).join(' ');
+ const recItem=t=>{const m=t.match(/^(\d+)\s*x?\s+(.+)$/i),nome=(m?m[2]:t).replace(/[.\s]+$/,'');return {q:m?+m[1]:1,nome,k:recNorm(nome)};};
+ const recMoeda=k=>/^(runa prata|pandhery|ouro)$/.test(k);
+ /* só o que ele já concluiu: contrato em andamento ainda não conta */
+ const recDevida=c=>c.status!=='aberto'||!!c.concluida_em;
+ const recLinhas=itens=>new Set(itens.map(x=>recItem(x).k)).size;
+ const somaRec=(cs,mostra)=>{const g=new Map();
+   cs.filter(recDevida).forEach(c=>partesRec(c.recompensa).filter(x=>!c.entregues.includes(x)||mostra.has(c.id+'|'+x)).forEach(x=>{const i=recItem(x),a=g.get(i.k)||{k:i.k,q:0,nome:i.nome[0].toUpperCase()+i.nome.slice(1),de:[],ok:true};
+     a.q+=i.q;a.de.push({contrato:c.id,item:x});if(!c.entregues.includes(x))a.ok=false;g.set(i.k,a);}));
+   return [...g.values()].sort((a,b)=>recMoeda(b.k)-recMoeda(a.k)||a.nome.localeCompare(b.nome,'pt-BR'));};
  const dataHora=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
  async function abrirPerfil(id,aba){
   let P;try{P=await CONTA.rpc('guilda_perfil',{p_id:id});}catch(e){toast(e.message);return;}
   if(!P)return;
-  const st={aba:aba||'dados'};
-  const pend=()=>P.contratos.reduce((n,c)=>n+partesRec(c.recompensa).filter(x=>!c.entregues.includes(x)).length,0);
+  const st={aba:aba||'dados',feitos:new Set()};/* feitos: marcados agora, seguem riscados até fechar o perfil */
+  const pend=()=>recLinhas(P.contratos.filter(recDevida).flatMap(c=>partesRec(c.recompensa).filter(x=>!c.entregues.includes(x))));
   const andamento=S.cs.filter(c=>c.status==='aberto'&&!c.concluida_em&&c.people.includes(P.id)).length;
   const espera=S.cs.filter(c=>c.status==='aberto'&&c.concluida_em&&c.people.includes(P.id)).length;
-  const recarregar=async a=>{try{P=await CONTA.rpc('guilda_perfil',{p_id:id});}catch(e){toast(e.message);}st.aba=a||st.aba;desenha();};
+  const recarregar=async a=>{try{P=await CONTA.rpc('guilda_perfil',{p_id:id});}catch(e){toast(e.message);}st.feitos.clear();st.aba=a||st.aba;desenha();};
   function corpo(){
    const t=T(P.classe);
    if(st.aba==='dados')return `<form class="fgrid" id="pf-dados">
@@ -2177,13 +2196,10 @@ const GUILDA=(()=>{
        ${t.tipo==='auto'&&!t.ganho&&t.meta?`<div class="pf-tit-bar"><i style="width:${Math.min(100,(t.atual||0)/t.meta*100)}%;background:${titCor(t).c}"></i></div><small class="pf-tit-n">${(t.atual||0).toLocaleString('pt-BR')} de ${t.meta.toLocaleString('pt-BR')}</small>`:''}
        <div class="pf-tit-a">${t.ganho?`${P.titulo_principal===t.k?'<span class="pf-princ">PRINCIPAL</span>':`<button class="tbtn" data-tp="${t.k}">Usar como principal</button>`}<button class="tbtn g-no-btn" data-td="${t.k}" data-dar="0">Tirar</button>`:`<button class="tbtn" data-td="${t.k}" data-dar="1">Dar título</button>`}</div></div>`).join('')}</div>`;}
    if(st.aba==='recompensas'){
-    const cs=P.contratos.filter(c=>partesRec(c.recompensa).length);
-    if(!cs.length)return '<p class="pf-p">Nenhuma recompensa para entregar. Quando ele liderar um contrato com recompensa, os itens aparecem aqui automaticamente.</p>';
-    const ordem=c=>partesRec(c.recompensa).every(x=>c.entregues.includes(x))?1:0;
-    return `<p class="pf-p">A recompensa é uma só para o grupo e vai inteira para o líder, que divide com os outros. Aqui aparecem só os contratos que ele liderou. Marque conforme entregar no jogo.</p>`+cs.slice().sort((a,b)=>ordem(a)-ordem(b)).map(c=>{const its=partesRec(c.recompensa),ok=its.every(x=>c.entregues.includes(x));
-      const sit=c.status==='aberto'?(c.concluida_em?'Concluído, aguardando sua conferência':'Em andamento'):'Honrado';
-      return `<div class="pf-rec${ok?' ok':''}"><div class="pf-rec-h"><b>${esc(c.titulo)}</b><small>Contrato nº ${c.id} · ${sit} · líder${c.integrantes>1?` de ${c.integrantes}`:''}${ok?' · tudo entregue':''}</small></div>
-       ${its.map(x=>`<label class="pf-chk"><input type="checkbox" data-rc="${c.id}" data-ri="${esc(x)}"${c.entregues.includes(x)?' checked':''}><span>${esc(x)}</span></label>`).join('')}</div>`;}).join('');}
+    const its=somaRec(P.contratos,st.feitos);
+    if(!its.length)return '<p class="pf-p">Nada para entregar agora. Quando ele concluir um contrato que liderou, a recompensa aparece aqui.</p>';
+    return `<p class="pf-p">Tudo o que falta entregar a ele, já somado. Marque conforme entregar no jogo.</p>
+     <ul class="pf-soma">${its.map((i,n)=>`<li class="${i.ok?'ok':''}"><label><input type="checkbox" data-rs="${n}"${i.ok?' checked':''}><b>${i.q.toLocaleString('pt-BR')}${recMoeda(i.k)?'':'x'}</b><span>${esc(i.nome)}</span></label></li>`).join('')}</ul>`;}
    if(st.aba==='conta')return `<div class="pf-conta">
      <div><b>Discord</b><p>${P.vinculado?`<span style="display:inline-flex;gap:8px;align-items:center">${P.avatar?`<img src="${esc(P.avatar)}" alt="" style="width:24px;height:24px;border-radius:50%">`:''}@${esc(P.usuario||'?')}</span>`:P.discord_usuario?`Ainda não vinculado. Vincula sozinho no 1º login de @${esc(P.discord_usuario)}.`:'Sem Discord vinculado.'}</p>
       ${P.vinculado&&P.user_id?`<button class="tbtn g-no-btn" id="pf-desv">Desvincular do Discord</button>`:''}</div>
@@ -2215,9 +2231,13 @@ const GUILDA=(()=>{
     try{await CONTA.rpc('guilda_titulo_dar',{p_av:P.id,p_k:b.dataset.td,p_dar:dar});toast(dar?'Título concedido.':'Título retirado.');await recarregar();}catch(e){toast(e.message);b.disabled=false;}});
    modal.querySelectorAll('[data-tp]').forEach(b=>b.onclick=async()=>{b.disabled=true;
     try{await CONTA.rpc('guilda_titulo_principal_de',{p_av:P.id,p_k:b.dataset.tp});toast('Título principal atualizado.');await recarregar();}catch(e){toast(e.message);b.disabled=false;}});
-   modal.querySelectorAll('[data-rc]').forEach(cb=>cb.onchange=async()=>{const cid=+cb.dataset.rc,item=cb.dataset.ri,on=cb.checked;cb.disabled=true;
-    try{await CONTA.rpc('guilda_recompensa_marcar',{p_contrato:cid,p_aventureiro:P.id,p_item:item,p_entregue:on});const c=P.contratos.find(x=>x.id===cid);
-      c.entregues=on?c.entregues.concat(item):c.entregues.filter(x=>x!==item);desenha();const av=AVF.find(x=>x.id===P.id);if(av){av.a_entregar=pend();if(CENTRAL&&CENTRAL.aba==='g-aventureiros')drawCentral();}}catch(e){toast(e.message);cb.checked=!on;cb.disabled=false;}});
+   const linhas=st.aba==='recompensas'?somaRec(P.contratos,st.feitos):[];
+   modal.querySelectorAll('[data-rs]').forEach(cb=>cb.onchange=async()=>{const n=cb.dataset.rs,on=cb.checked,alvo=linhas[n].de,todos=modal.querySelectorAll('[data-rs]');todos.forEach(x=>x.disabled=true);
+    try{await CONTA.rpc('guilda_recompensa_marcar_varios',{p_aventureiro:P.id,p_itens:alvo,p_entregue:on});
+      alvo.forEach(({contrato,item})=>{const c=P.contratos.find(x=>x.id===contrato);c.entregues=c.entregues.filter(x=>x!==item);if(on){c.entregues.push(item);st.feitos.add(contrato+'|'+item);}});
+      const av=AVF.find(x=>x.id===P.id);if(av){av.a_entregar=pend();if(CENTRAL&&CENTRAL.aba==='g-aventureiros')drawCentral();}
+      if(!document.body.contains(cb))return;const topo=modal.querySelector('.mbox').scrollTop;desenha();modal.querySelector('.mbox').scrollTop=topo;const f=modal.querySelector(`[data-rs="${n}"]`);if(f)f.focus({preventScroll:true});
+    }catch(e){toast(e.message);cb.checked=!on;todos.forEach(x=>x.disabled=false);}});
    const bd=q('#pf-desv');if(bd)bd.onclick=async()=>{if(bd.dataset.conf!=='1'){bd.dataset.conf='1';bd.textContent='Confirmar desvínculo';return;}
     try{await CONTA.rpc('guilda_vincular_conta',{p_user:P.user_id,p_aventureiro:null});toast(`${P.nome} foi desvinculado do Discord.`);await atualizarCentral();await recarregar();}catch(e){toast(e.message);}};
    const ba=q('#pf-apagar');if(ba)ba.onclick=async()=>{if(ba.dataset.conf!=='1'){ba.dataset.conf='1';ba.textContent='Confirmar: apagar de vez';return;}
