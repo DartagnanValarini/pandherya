@@ -1120,12 +1120,16 @@ const DATA={
  locais:[],
  itens:[
   {id:'runas',n:'Runas Prata',t:'Moeda',img:'assets/i-runas.jpg',contain:1,txt:['Moeda dos Pacotes de Doação. Vem em quantidades de 100 a 900 conforme o pacote.']},
-  {id:'cultivador',n:'Cultivador',t:'Ferramenta',img:'assets/i-cultivador.jpg',contain:1,txt:['Cultivador dos Pacotes de Doação. Incluído em todos os pacotes.']},
-  {id:'foice',n:'Foice',t:'Ferramenta',img:'assets/i-foice.jpg',contain:1,txt:['Foice dos Pacotes de Doação. A partir do pacote de R$ 35.']},
-  {id:'roupa',n:'Roupa',t:'Equipamento',img:'assets/i-roupa.jpg',contain:1,txt:['Roupa exclusiva dos Pacotes de Doação. A partir do pacote de R$ 35.']},
-  {id:'urso-branco',n:'Montaria Urso Branco',t:'Montaria',img:'assets/i-urso-branco.jpg',contain:1,txt:['Urso branco de montaria. A partir do pacote de R$ 50.']},
-  {id:'aura',n:'Aura Vermelha',t:'Efeito',img:'assets/i-aura.jpg',contain:1,txt:['Aura vermelha em volta do personagem. Exclusiva do pacote de R$ 100.']},
-  {id:'urso-esqueletico',n:'Montaria Urso Esquelético (Grande)',t:'Montaria',img:'assets/i-urso-esqueletico.jpg',contain:1,txt:['Urso esquelético grande de montaria. Exclusivo do pacote de R$ 100.']}
+  {id:'faca',n:'Faca do Especialista',t:'Ferramenta',img:'assets/i-faca.jpg',contain:1,txt:['Item dos Pacotes de Doação. Incluída em todos os pacotes.']},
+  {id:'vara',n:'Vara de Pesca do Especialista',t:'Ferramenta',img:'assets/i-vara.jpg',contain:1,txt:['Item dos Pacotes de Doação. Incluída em todos os pacotes.']},
+  {id:'correio',n:'Estação do Correio',t:'Estação',img:'assets/i-correio.jpg',contain:1,txt:['Item dos Pacotes de Doação. A partir do pacote de R$ 35.']},
+  {id:'banco',n:'Estação de Banco',t:'Estação',img:'assets/i-banco.jpg',contain:1,txt:['Item dos Pacotes de Doação. A partir do pacote de R$ 35.']},
+  {id:'ovo-berzox',n:'Ovo de Berzox (Montaria)',t:'Montaria',img:'assets/i-ovo-berzox.jpg',contain:1,txt:['Item dos Pacotes de Doação. A partir do pacote de R$ 50.']},
+  {id:'espada-sombria',n:'Transmog Espada Sombria',t:'Transmog',img:'assets/i-espada-sombria.jpg',contain:1,txt:['Item dos Pacotes de Doação. Exclusivo do pacote de R$ 100.']},
+  {id:'arco-sombrio',n:'Transmog Arco Sombrio',t:'Transmog',img:'assets/i-arco-sombrio.jpg',contain:1,txt:['Item dos Pacotes de Doação. Exclusivo do pacote de R$ 100.']},
+  {id:'cetro-sombrio',n:'Transmog Cetro Sombrio',t:'Transmog',img:'assets/i-cetro-sombrio.jpg',contain:1,txt:['Item dos Pacotes de Doação. Exclusivo do pacote de R$ 100.']},
+  {id:'huskarl',n:'Transmog Huskarl',t:'Transmog',img:'assets/i-huskarl.jpg',contain:1,txt:['Item dos Pacotes de Doação. Exclusivo do pacote de R$ 100.']},
+  {id:'hersir',n:'Transmog Hersir',t:'Transmog',img:'assets/i-hersir.jpg',contain:1,txt:['Item dos Pacotes de Doação. Exclusivo do pacote de R$ 100.']}
  ],
  /* Pontos do mapa da vila (x,y em % da imagem assets/mapa/vila.jpg). n = nome, txt = descrição, img = foto.
     Sem nome/descrição ainda: o popup mostra o recorte do mapa e "ainda será contada". Não inventar textos. */
@@ -1149,10 +1153,10 @@ const DATA={
  ]
 };
 const PACKS=[
- {p:15,r:100,i:['cultivador']},
- {p:35,r:250,i:['cultivador','foice','roupa']},
- {p:50,r:400,i:['cultivador','foice','roupa','urso-branco']},
- {p:100,r:900,i:['cultivador','foice','roupa','urso-branco','aura','urso-esqueletico'],top:1}
+ {p:15,r:100,i:['faca','vara']},
+ {p:35,r:250,i:['faca','vara','correio','banco']},
+ {p:50,r:400,i:['faca','vara','correio','banco','ovo-berzox']},
+ {p:100,r:900,i:['faca','vara','correio','banco','ovo-berzox','espada-sombria','arco-sombrio','cetro-sombrio','huskarl','hersir'],top:1}
 ];
 /* =========================================================
    HISTÓRIAS DA COMUNIDADE — enviadas em #enviar, aprovadas em #admin.
@@ -1405,7 +1409,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
     <div class="runes"><img src="assets/i-runas.jpg" alt="">${p.r} runas prata</div>
     <ul>${p.i.map(k=>`<li><img src="${it(k).img}" alt="">${it(k).n}</li>`).join('')}</ul></div>`).join('')}</div>
   <div class="packs-foot"><span>Mais diversão, mais aventuras, mais Pandherya! Fortaleça sua lenda!</span><a class="gold-btn" href="${CONFIG.doacaoUrl}" target="_blank" rel="noopener">DOAR</a></div>
-  <div class="banner" style="margin-top:26px;max-width:960px;margin-inline:auto"><img style="max-height:none" src="assets/doacao-t8.jpg" alt="Tabela dos Pacotes de Doação"></div>`);
+  <div class="banner" style="margin-top:26px;max-width:960px;margin-inline:auto"><img style="max-height:none" src="assets/doacao-t8b.jpg" alt="Tabela dos Pacotes de Doação"></div>`);
 }
 
 /* ---- Câmbio Realms: conversor das moedas de Pandherya (cotação oficial, base = Moeda de Ouro) ---- */
@@ -2392,7 +2396,7 @@ const CONTEUDO={
   const r=await fetch(`${CONFIG.dbUrl}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign(hd,{'Content-Type':'application/json'}),body:JSON.stringify(args)});
   if(!r.ok)throw new Error('Não foi possível carregar agora.');return r.json();}
  const dia=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'–';
- const ITX={cultivador:'Incluído em todos os pacotes.',foice:'A partir do pacote de R$ 35.',roupa:'A partir do pacote de R$ 35.','urso-branco':'A partir do pacote de R$ 50.',aura:'Exclusiva do pacote de R$ 100.','urso-esqueletico':'Exclusivo do pacote de R$ 100.'};
+ const ITX={'faca':'Incluída em todos os pacotes.','vara':'Incluída em todos os pacotes.','correio':'A partir do pacote de R$ 35.','banco':'A partir do pacote de R$ 35.','ovo-berzox':'A partir do pacote de R$ 50.','espada-sombria':'Exclusivo do pacote de R$ 100.','arco-sombrio':'Exclusivo do pacote de R$ 100.','cetro-sombrio':'Exclusivo do pacote de R$ 100.','huskarl':'Exclusivo do pacote de R$ 100.','hersir':'Exclusivo do pacote de R$ 100.'};
 
  function amigoHTML(){
   if(!A)return `<section class="ev-sec" id="sec-amigo"><div class="ev-sh"><h3>Amigo Secreto de Yule</h3></div><p class="fmsg">Carregando...</p></section>`;
@@ -2469,7 +2473,7 @@ const CONTEUDO={
     ${AMIGO_ON?`<button class="ev-card" data-go="amigo"><div class="ev-art"><img src="assets/yule/menu3.jpg" alt="" style="object-position:50% 30%"><span class="chip live">${A&&A.sorteado?'SORTEIO FEITO':A&&A.fechado?'INSCRIÇÕES ENCERRADAS':'INSCRIÇÕES ABERTAS'}</span></div>
      <div class="ev-body"><h4>Amigo Secreto de Yule</h4><p>Os aventureiros trocam presentes dentro do jogo. O sorteio é feito aqui no site.</p>
      <div class="ev-meta">${A?`<span>Presente: item do jogo</span><span>${A.inscritos.length} inscrito${A.inscritos.length===1?'':'s'}</span>${ins?'<span class="ok">Você está dentro</span>':''}`:''}</div><em>PARTICIPAR →</em></div></button>`:''}
-    <button class="ev-card" data-go="pacote"><div class="ev-art"><img src="assets/doacao-t8.jpg" alt=""><span class="chip">SEMPRE DISPONÍVEL</span></div>
+    <button class="ev-card" data-go="pacote"><div class="ev-art"><img src="assets/doacao-t8b.jpg" alt=""><span class="chip">SEMPRE DISPONÍVEL</span></div>
      <div class="ev-body"><h4>Pacote de Itens</h4><p>Apoie o servidor e receba itens exclusivos. Aqui está tudo explicado: o que vem em cada pacote e como recebe.</p><div class="ev-meta"><span>De R$ 15 a R$ 100</span><span>Entrega no jogo</span></div><em>VER PACOTES →</em></div></button>
     <button class="ev-card" data-go="yule"><div class="ev-art"><img src="assets/yule/menu1.jpg" alt="" style="object-position:4% 50%"><span class="chip live">${window.YULE&&window.YULE.ativo?'ACONTECENDO':'07/12 A 06/01'}</span></div>
      <div class="ev-body"><h4>Yule</h4><p>O festival do inverno: as 12 noites a partir do solstício, missões Jól na Guilda e o tema de inverno no site.</p><div class="ev-meta"><span>07/12 a 06/01</span><span>Solstício 21/12</span></div><em>VER O FESTIVAL →</em></div></button>
