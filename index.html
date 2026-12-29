@@ -529,6 +529,7 @@ footer .vis{display:inline-flex;align-items:center;gap:5px}
 .pf-stats b{display:block;font-size:18px;color:var(--text);font-weight:600}.pf-stats span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .pf-tabs{margin-bottom:18px}.pf-tabs .n{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--blood);color:#fff;font-size:10px;letter-spacing:0}
 .pf-body{min-height:200px}.pf-p{color:var(--muted);font-size:13.5px;margin:0 0 16px!important}
+.pf .fld input[type=number]{background:#0a0e1a;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:10px 12px;font:inherit;font-size:14px;width:100%}.pf .fld input[type=number]:focus{outline:none;border-color:var(--gold-dim)}
 .pf-menos{color:var(--blood)!important;border-color:#5a2a2a!important;background:#1a0e0e!important}
 .pf-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pf-hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px}.pf-hist small{color:var(--faint);font-size:11.5px}.pf-pos{color:#8fc27a}
 .pf-pend{min-width:30px;height:26px;padding:0 9px;border-radius:999px;border:1px solid #5a2a2a;background:#1a0e0e;color:#e07a7a;font-weight:600;font-size:12.5px;cursor:pointer}.pf-pend:hover{border-color:var(--blood)}
@@ -1772,6 +1773,7 @@ const GUILDA=(()=>{
     <div class="g-h">Mestre da Guilda · contrato</div><div class="g-mact" style="margin-top:0">
     <button class="g-pbtn main" id="gc-encerrar"${c.people.length?'':' disabled'}>Encerrar contrato</button>
     <button class="g-pbtn" id="gc-editar">Editar</button></div>
+    <div class="g-mact" style="margin-top:10px;align-items:center"><label for="gc-rank" style="font-size:13px">Rank da missão:</label><select id="gc-rank" style="padding:6px 8px;border:1px solid rgba(43,31,19,.35);border-radius:4px;background:#fff8ea;color:#2b1f13;font:inherit">${Object.keys(VAL).map(k=>`<option value="${k}"${k===c.rank?' selected':''}>${k} · ${T(k).n} · +${VAL[k]*6} pts</option>`).join('')}</select><button class="g-pbtn sm" id="gc-rank-ok">Mudar rank</button><small style="color:#6a5640;flex-basis:100%">Dá para mudar até encerrar, inclusive com gente dentro ou já concluída esperando conferência. Os pontos passam a ser os do novo rank, e os extras continuam.</small></div>
     <div class="g-mact" style="margin-top:10px;align-items:center"><span style="font-size:13px">Bônus de pontos (missão mais difícil que parecia):</span><input type="number" id="gc-bonus" value="0" step="1" style="width:90px;padding:6px 8px;border:1px solid rgba(43,31,19,.35);border-radius:4px;background:#fff8ea;color:#2b1f13;font:inherit" aria-label="Pontos a somar"><button class="g-pbtn sm" id="gc-bonus-ok">Somar aos pontos do contrato</button><small style="color:#6a5640;flex-basis:100%">Hoje vale ${pts(c)} pts${c.pontos_extra?` (${c.pontos_extra} extras)`:''}. Número negativo tira pontos extras. Vale para todos os integrantes quando você honrar.</small>${c.people.length?'':(c.urgente?'<button class="g-pbtn main" id="gc-repostar">Repostar (relógio recomeça)</button>':'')+'<button class="g-pbtn red" id="gc-excluir">'+(arm==='excluir'?'Confirmar exclusão':'Excluir')+'</button>'}</div>`;
   const semP=c.entregas.filter(e=>e.status==='pendente'&&!e.print_path),meusSemP=semP.filter(e=>e.aventureiro_id===me);
   const limP=l=>new Date(Math.min(...l.map(e=>+new Date(e.criado_em)))+PRAZO_PRINT);
@@ -1825,6 +1827,7 @@ const GUILDA=(()=>{
   on('#gc-excluir',()=>{if(arm!=='excluir'){abrirContrato(id,'excluir');return;}acao('guilda_excluir',{p_id:id},'Contrato excluído.',()=>closeModal());});
   on('#gc-editar',()=>abrirForm(c));
   on('#gc-repostar',()=>acao('guilda_repostar',{p_id:id},'Missão urgente repostada. O relógio recomeçou.',reabrir));
+  on('#gc-rank-ok',()=>{const k=modal.querySelector('#gc-rank').value;if(k===c.rank){toast('Escolha um rank diferente do atual.');return;}acao('guilda_contrato_rank',{p_id:id,p_rank:k},r=>`A missão agora é rank ${k} e vale ${r} pts.`,reabrir);});
   on('#gc-bonus-ok',()=>{const v=parseInt(modal.querySelector('#gc-bonus').value)||0;if(!v){toast('Digite quantos pontos somar.');return;}acao('guilda_bonus',{p_id:id,p_pontos:v},r=>`Pontos extras do contrato agora: ${r}.`,reabrir);});
   modal.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>acao('guilda_revisar_entrega',{p_id:+b.dataset.e,p_confirmar:!!b.dataset.ok},b.dataset.ok?'Entrega confirmada.':'Entrega recusada.',r=>{if(r)PRINT.apagar([r]);reabrir();}));
   const f=modal.querySelector(arm?'#gc-'+{honrada:'honrar',fracassada:'falhar',excluir:'excluir',desistir:'cancel',concluir:'cancel'}[arm]:'#mclose');if(f)f.focus();
@@ -2194,6 +2197,11 @@ const GUILDA=(()=>{
      <label class="fld"><span>Motivo</span><input type="text" id="pf-mo" maxlength="300" placeholder="ex.: ajudou na defesa do Lox"></label>
      <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="gold-btn" type="submit" data-sinal="1">+ INCLUIR PONTOS</button><button class="gold-btn pf-menos" type="submit" data-sinal="-1">− RETIRAR PONTOS</button><p class="fmsg err" id="pf-m" style="flex-basis:100%"></p></div></form>
      <div class="kicker" style="margin:22px 0 8px">Ajustes manuais</div>${P.ajustes.length?`<ul class="pf-hist">${P.ajustes.map(a=>`<li><b class="${a.delta<0?'g-neg':'pf-pos'}">${a.delta>0?'+':''}${a.delta}</b><span>${a.motivo?esc(a.motivo):'<i style="color:var(--faint)">sem motivo</i>'} <small style="color:var(--faint)">(${a.antes} → ${a.depois})</small></span><small>${dataHora(a.criado_em)}</small></li>`).join('')}</ul>`:'<p style="color:var(--faint);font-size:13px">Nenhum ajuste ainda.</p>'}`;
+   if(st.aba==='missoes')return `<p class="pf-p">Missões contadas: <b style="color:var(--gold)">${P.missoes}</b>. Aqui você inclui ou retira missões à mão. Isso não mexe nos pontos. Se ao incluir ele atingir o total da próxima classe e houver vaga, sobe na hora (um rank por vez). Retirar não rebaixa.</p>
+     <form class="fgrid" id="pf-missoes"><label class="fld"><span>Quantas missões</span><input type="number" id="pf-mq" min="1" max="1000" step="1" required placeholder="ex.: 1"></label>
+     <label class="fld"><span>Motivo</span><input type="text" id="pf-mm" maxlength="300" placeholder="ex.: missão feita fora do site"></label>
+     <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="gold-btn" type="submit" data-sinal="1">+ INCLUIR MISSÕES</button><button class="gold-btn pf-menos" type="submit" data-sinal="-1">− RETIRAR MISSÕES</button><p class="fmsg err" id="pf-m" style="flex-basis:100%"></p></div></form>
+     <div class="kicker" style="margin:22px 0 8px">Ajustes manuais</div>${(P.ajustes_missoes||[]).length?`<ul class="pf-hist">${P.ajustes_missoes.map(a=>`<li><b class="${a.delta<0?'g-neg':'pf-pos'}">${a.delta>0?'+':''}${a.delta}</b><span>${a.motivo?esc(a.motivo):'<i style="color:var(--muted)">sem motivo</i>'} <small style="color:var(--muted)">(${a.antes} → ${a.depois})</small></span><small>${dataHora(a.criado_em)}</small></li>`).join('')}</ul>`:'<p style="color:var(--muted);font-size:13px">Nenhum ajuste ainda.</p>'}`;
    if(st.aba==='titulos'){const ts=(P.titulos||[]).slice().sort((a,b)=>(b.ganho-a.ganho)||titOrd(a,b));
     return `<p class="pf-p">Os automáticos chegam sozinhos quando ele bate o critério (o site confere toda vez que você honra um contrato). Aqui você dá ou tira qualquer título e escolhe o principal, que aparece no card dele.</p>
      <div class="pf-tits">${ts.map(t=>`<div class="pf-tit${t.ganho?' on':''}"><div class="pf-tit-h">${titChip(t)}<small>${titCor(t).n}${t.tipo==='manual'?' · manual':''}${t.unico?' · único':''}</small></div><p>${esc(t.descricao)}</p>
@@ -2212,7 +2220,7 @@ const GUILDA=(()=>{
   }
   function desenha(){
    const t=T(P.classe),np=pend(),lim=LIMITE[P.classe]||1;
-   const abas=[['dados','DADOS'],['classe','CLASSE'],['pontos','PONTOS'],['titulos','TÍTULOS'],['recompensas',`ITENS A ENTREGAR${np?` <span class="n">${np}</span>`:''}`],['conta','CONTA']];
+   const abas=[['dados','DADOS'],['classe','CLASSE'],['pontos','PONTOS'],['missoes','MISSÕES'],['titulos','TÍTULOS'],['recompensas',`ITENS A ENTREGAR${np?` <span class="n">${np}</span>`:''}`],['conta','CONTA']];
    modal.innerHTML=`<div class="mbox gbox pf" role="dialog" aria-modal="true" aria-label="Perfil de ${esc(P.nome)}"><div class="mtext"><button class="mclose" id="mclose">Fechar</button>
     <div class="kicker">Mestre da Guilda · Perfil do aventureiro</div>
     <div class="pf-top"><img src="${EMB(t.k)}" alt=""><div><h3>${esc(P.nome)}</h3><small style="color:${t.c}">${t.k} · ${t.n}${P.fora_ranking?' · fora do ranking':''}${P.obs?` · <span style="color:var(--faint)">${esc(P.obs)}</span>`:''}</small></div></div>
@@ -2230,6 +2238,9 @@ const GUILDA=(()=>{
    const fp=q('#pf-pontos');if(fp)fp.onsubmit=async ev=>{ev.preventDefault();const n=Math.abs(parseInt(q('#pf-q').value,10)||0);if(!n){msg('Informe a quantidade.');return;}
     const sinal=ev.submitter&&ev.submitter.dataset.sinal==='-1'?-1:1;
     try{const novo=await CONTA.rpc('guilda_ajustar_pontos',{p_id:P.id,p_delta:sinal*n,p_motivo:q('#pf-mo').value.trim()});toast(`${P.nome} agora tem ${Number(novo).toLocaleString('pt-BR')} pontos.`);await atualizarCentral();await recarregar();}catch(e){msg(e.message);}};
+   const fq=q('#pf-missoes');if(fq)fq.onsubmit=async ev=>{ev.preventDefault();const n=Math.abs(parseInt(q('#pf-mq').value,10)||0);if(!n){msg('Informe a quantidade.');return;}
+    const sinal=ev.submitter&&ev.submitter.dataset.sinal==='-1'?-1:1,bs=fq.querySelectorAll('button');bs.forEach(b=>b.disabled=true);
+    try{const r=await CONTA.rpc('guilda_ajustar_missoes',{p_id:P.id,p_delta:sinal*n,p_motivo:q('#pf-mm').value.trim()});toast(`${P.nome} agora tem ${r.missoes} ${r.missoes===1?'missão':'missões'}${r.subiu?` e subiu para ${T(r.classe).n}!`:'.'}`);await atualizarCentral();await recarregar();}catch(e){msg(e.message);bs.forEach(b=>b.disabled=false);}};
    modal.querySelectorAll('[data-td]').forEach(b=>b.onclick=async()=>{const dar=b.dataset.dar==='1';
     if(!dar&&b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar';return;}b.disabled=true;
     try{await CONTA.rpc('guilda_titulo_dar',{p_av:P.id,p_k:b.dataset.td,p_dar:dar});toast(dar?'Título concedido.':'Título retirado.');await recarregar();}catch(e){toast(e.message);b.disabled=false;}});
